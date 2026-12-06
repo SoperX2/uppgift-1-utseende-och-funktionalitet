@@ -4,6 +4,8 @@
   {{ settings.type_primary_font | font_modify: 'weight', 'bold' | font_face: font_display: 'swap' }}
   {{ settings.type_primary_font | font_modify: 'weight', 'bold' | font_modify: 'style', 'italic' | font_face: font_display: 'swap' }}
   {{ settings.type_primary_font | font_modify: 'style', 'italic' | font_face: font_display: 'swap' }}
+  {% # Halvfet (600) för knappar och etiketter %}
+  {{ settings.type_primary_font | font_modify: 'weight', '600' | font_face: font_display: 'swap' }}
 
   :root {
     /* Typsnitt */
@@ -17,8 +19,12 @@
     --font-size-lg: 1.25rem;
     --font-size-xl: 1.75rem;
     --font-size-2xl: clamp(2rem, 4vw, 2.75rem);
+    --font-size-hero: clamp(2.5rem, 6vw, 4.5rem);
+    --font-size-label: 0.75rem;
     --line-height-body: 1.6;
-    --line-height-heading: 1.2;
+    --line-height-heading: 1.1;
+    --letter-spacing-heading: -0.025em;
+    --letter-spacing-label: 0.1em;
 
     /* Layout */
     --page-width: {{ settings.max_page_width }};
@@ -30,6 +36,7 @@
     --color-muted: {{ settings.muted_color }};
     --color-border: {{ settings.border_color }};
     --color-accent: {{ settings.accent_color }};
+    --color-surface: {{ settings.surface_color }};
 
     /* Avstånd (8px-skala) */
     --space-1: 0.5rem;
@@ -38,6 +45,8 @@
     --space-4: 2rem;
     --space-5: 3rem;
     --space-6: 4rem;
+    --space-7: clamp(3.5rem, 6vw, 5rem);
+    --space-8: clamp(4rem, 8vw, 6rem); /* luft mellan sektioner, mindre på mobil */
 
     /* Former och rörelse */
     --style-border-radius-inputs: {{ settings.input_corner_radius }}px;

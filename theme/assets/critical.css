@@ -84,6 +84,12 @@ body {
 /* <main> växer så att footern alltid hamnar längst ner */
 main {
   flex: 1 0 auto;
+  padding-block-end: var(--space-8);
+}
+
+/* Generös luft mellan sektionerna på en sida */
+main > .shopify-section + .shopify-section {
+  margin-block-start: var(--space-8);
 }
 
 /** Basstilar */
@@ -92,6 +98,7 @@ h2,
 h3,
 h4 {
   line-height: var(--line-height-heading);
+  letter-spacing: var(--letter-spacing-heading);
   font-weight: 700;
 }
 
@@ -170,9 +177,10 @@ hr {
   padding: 0.125rem var(--space-1);
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius);
-  font-size: 0.75rem;
+  background-color: var(--color-background);
+  font-size: 0.6875rem;
   font-weight: 600;
-  letter-spacing: 0.04em;
+  letter-spacing: var(--letter-spacing-label);
   line-height: 1.5;
   text-transform: uppercase;
 }
@@ -202,6 +210,55 @@ hr {
 
 .text-muted {
   color: var(--color-muted);
+}
+
+/* Liten etikett i versaler, t.ex. ovanför rubriker */
+.label {
+  display: block;
+  font-size: var(--font-size-label);
+  font-weight: 600;
+  letter-spacing: var(--letter-spacing-label);
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+/* Rubrikrad för sektioner: rubrik till vänster, länk till höger */
+.section-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-block-end: var(--space-4);
+}
+
+.section-header__link {
+  font-size: var(--font-size-label);
+  font-weight: 600;
+  letter-spacing: var(--letter-spacing-label);
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  border-bottom: var(--border-width) solid currentcolor;
+  padding-block-end: 2px;
+}
+
+.section-header__link:hover {
+  color: var(--color-muted);
+}
+
+/* Bildyta: kvadrat/ratio på surface-bakgrund, bilden ryms helt (frilagda produkter) */
+.media {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--color-surface);
+  aspect-ratio: var(--media-ratio, 1 / 1);
+}
+
+.media > img,
+.media > svg {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 /* Döljer visuellt men behåller texten för skärmläsare */
