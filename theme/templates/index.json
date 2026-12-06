@@ -30,18 +30,21 @@
         "comics": {
           "type": "collection",
           "settings": {
+            "collection": "serietidningar",
             "fallback_title": "Serietidningar"
           }
         },
         "graded": {
           "type": "collection",
           "settings": {
+            "collection": "graderade-serietidningar",
             "fallback_title": "Graderade serietidningar"
           }
         },
         "minifigs": {
           "type": "collection",
           "settings": {
+            "collection": "lego",
             "fallback_title": "LEGO Minifigurer"
           }
         }
