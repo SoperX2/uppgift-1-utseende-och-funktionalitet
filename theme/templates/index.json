@@ -9,12 +9,97 @@
  */
 {
   "sections": {
-    "main": {
-      "type": "hello-world",
-      "settings": {}
+    "hero": {
+      "type": "hero",
+      "settings": {
+        "label": "Nytt varje vecka",
+        "heading": "Serier, slabs & minifigs.",
+        "text": "Utvalda serietidningar, graderade exemplar och LEGO-minifigurer för samlare.",
+        "button_label": "Handla nu",
+        "button_link": "shopify://collections/all",
+        "button_2_label": "Se kategorier",
+        "button_2_link": "shopify://collections"
+      }
+    },
+    "categories": {
+      "type": "category-list",
+      "settings": {
+        "heading": "Kategorier"
+      },
+      "blocks": {
+        "comics": {
+          "type": "collection",
+          "settings": {
+            "fallback_title": "Serietidningar"
+          }
+        },
+        "graded": {
+          "type": "collection",
+          "settings": {
+            "fallback_title": "Graderade serietidningar"
+          }
+        },
+        "minifigs": {
+          "type": "collection",
+          "settings": {
+            "fallback_title": "LEGO Minifigurer"
+          }
+        }
+      },
+      "block_order": [
+        "comics",
+        "graded",
+        "minifigs"
+      ]
+    },
+    "latest": {
+      "type": "featured-collection",
+      "settings": {
+        "heading": "Senast inkommet",
+        "products_to_show": 8,
+        "link_label": "Visa alla"
+      }
+    },
+    "trust": {
+      "type": "trust-bar",
+      "settings": {},
+      "blocks": {
+        "authentic": {
+          "type": "item",
+          "settings": {
+            "icon": "shield",
+            "title": "Äkthetsgaranti",
+            "text": "Alla graderade exemplar är kontrollerade."
+          }
+        },
+        "shipping": {
+          "type": "item",
+          "settings": {
+            "icon": "truck",
+            "title": "Skickas inom 24 h",
+            "text": "Vi packar och skickar inom ett dygn."
+          }
+        },
+        "payment": {
+          "type": "item",
+          "settings": {
+            "icon": "lock",
+            "title": "Trygg betalning",
+            "text": "Betala säkert via Shopifys krypterade kassa."
+          }
+        }
+      },
+      "block_order": [
+        "authentic",
+        "shipping",
+        "payment"
+      ]
     }
   },
   "order": [
-    "main"
+    "hero",
+    "categories",
+    "latest",
+    "trust"
   ]
 }
