@@ -30,6 +30,15 @@
   "collections": {
     "title": "Collections"
   },
+  "header": {
+    "account": "Account",
+    "cart_count": {
+      "one": "Cart, {{ count }} item",
+      "other": "Cart, {{ count }} items"
+    },
+    "menu": "Menu",
+    "search": "Search"
+  },
   "gift_card": {
     "add_to_apple_wallet": "Add to Apple Wallet",
     "card": "Gift card",
