@@ -56,6 +56,12 @@
     "password": "Password",
     "enter": "Enter"
   },
+  "products": {
+    "price_from": "From {{ price }}",
+    "regular_price": "Regular price",
+    "sale": "Sale",
+    "sale_price": "Sale price"
+  },
   "search": {
     "title": "Search",
     "placeholder": "Search articles, pages, or products",
