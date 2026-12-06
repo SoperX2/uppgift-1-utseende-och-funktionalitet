@@ -34,14 +34,17 @@
     "typography": "Typography"
   },
   "labels": {
+    "accent": "Accent (sale, badges, focus)",
     "alignment": "Alignment",
     "background": "Background",
+    "border": "Border",
     "foreground": "Foreground",
     "grid_gap": "Grid spacing",
     "grid_item_width": "Grid item width",
     "input_corner_radius": "Input corner radius",
     "layout_direction": "Layout direction",
     "menu": "Menu",
+    "muted": "Muted text",
     "padding": "Padding",
     "page_margin": "Page margin",
     "page_width": "Page width",
@@ -71,6 +74,6 @@
       "title": "Title",
       "subtitle": "Subtitle",
       "normal": "Normal text"
-    },
+    }
   }
 }

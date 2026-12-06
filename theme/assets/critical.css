@@ -74,8 +74,147 @@ p:empty {
 /** Theme styles below */
 body {
   font-family: var(--font-primary--family);
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-body);
   background-color: var(--color-background);
   color: var(--color-foreground);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* <main> växer så att footern alltid hamnar längst ner */
+main {
+  flex: 1 0 auto;
+}
+
+/** Basstilar */
+h1,
+h2,
+h3,
+h4 {
+  line-height: var(--line-height-heading);
+  font-weight: 700;
+}
+
+h1 {
+  font-size: var(--font-size-2xl);
+}
+
+h2 {
+  font-size: var(--font-size-xl);
+}
+
+h3 {
+  font-size: var(--font-size-lg);
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+
+hr {
+  border: 0;
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+/* Synlig fokusmarkering i accentfärgen, bara vid tangentbordsnavigering */
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/** Hjälpklasser */
+
+/* Knappar: primär = fylld, sekundär = kontur */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  padding: 0.75rem var(--space-3);
+  border: var(--border-width) solid var(--color-foreground);
+  border-radius: var(--radius);
+  background-color: var(--color-foreground);
+  color: var(--color-background);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: opacity var(--transition), background-color var(--transition), color var(--transition);
+}
+
+.btn:hover {
+  opacity: 0.85;
+}
+
+.btn:disabled,
+.btn[aria-disabled='true'] {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.btn--secondary {
+  background-color: transparent;
+  color: var(--color-foreground);
+}
+
+.btn--secondary:hover {
+  opacity: 1;
+  background-color: var(--color-foreground);
+  color: var(--color-background);
+}
+
+/* Märken, t.ex. förlag eller gradering. --accent används för rea och CGC/CBCS */
+.badge {
+  display: inline-block;
+  padding: 0.125rem var(--space-1);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+.badge--accent {
+  border-color: var(--color-accent);
+  background-color: var(--color-accent);
+  color: #fff;
+}
+
+/* Priser */
+.price {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.price--sale {
+  color: var(--color-accent);
+}
+
+.price--compare {
+  margin-inline-start: var(--space-1);
+  color: var(--color-muted);
+  font-weight: 400;
+  text-decoration: line-through;
+}
+
+.text-muted {
+  color: var(--color-muted);
+}
+
+/* Döljer visuellt men behåller texten för skärmläsare */
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 /** Section layout utilities */
