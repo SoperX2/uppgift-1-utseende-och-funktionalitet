@@ -1,0 +1,138 @@
+<div class="trust-bar full-width">
+  <ul class="trust-bar__list" role="list">
+    {% for block in section.blocks %}
+      {% assign icon = 'icon-' | append: block.settings.icon | append: '.svg' %}
+      <li class="trust-bar__item" {{ block.shopify_attributes }}>
+        <span class="trust-bar__icon" aria-hidden="true">{{ icon | inline_asset_content }}</span>
+        <div>
+          {% if block.settings.title != blank %}
+            <p class="trust-bar__title">{{ block.settings.title | escape }}</p>
+          {% endif %}
+          {% if block.settings.text != blank %}
+            <p class="trust-bar__text text-muted">{{ block.settings.text | escape }}</p>
+          {% endif %}
+        </div>
+      </li>
+    {% endfor %}
+  </ul>
+</div>
+
+{% stylesheet %}
+  /* Fullbredd med surface-bakgrund, innehållet följer sidans bredd */
+  .trust-bar {
+    --icon-stroke-width: 1.5;
+    --icon-fill: var(--color-surface);
+    padding: var(--space-5) var(--page-margin);
+    background-color: var(--color-surface);
+  }
+
+  .trust-bar__list {
+    display: grid;
+    gap: var(--space-3);
+    max-width: calc(var(--page-width) - var(--page-margin) * 2);
+    margin: 0 auto;
+    padding: 0;
+    list-style: none;
+  }
+
+  .trust-bar__item {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+  }
+
+  .trust-bar__icon {
+    flex-shrink: 0;
+    display: inline-flex;
+  }
+
+  .trust-bar__icon svg {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+
+  .trust-bar__title {
+    font-weight: 600;
+  }
+
+  .trust-bar__text {
+    font-size: var(--font-size-sm);
+  }
+
+  @media (min-width: 750px) {
+    .trust-bar__list {
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-4);
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Trygghetsrad",
+  "class": "trust-bar-section",
+  "max_blocks": 4,
+  "blocks": [
+    {
+      "type": "item",
+      "name": "Punkt",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Ikon",
+          "options": [
+            { "value": "shield", "label": "Sköld" },
+            { "value": "truck", "label": "Lastbil" },
+            { "value": "lock", "label": "Hänglås" }
+          ],
+          "default": "shield"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Rubrik",
+          "default": "Äkthetsgaranti"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "default": "Alla graderade exemplar är kontrollerade."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Trygghetsrad",
+      "blocks": [
+        {
+          "type": "item",
+          "settings": {
+            "icon": "shield",
+            "title": "Äkthetsgaranti",
+            "text": "Alla graderade exemplar är kontrollerade."
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "icon": "truck",
+            "title": "Skickas inom 24 h",
+            "text": "Vi packar och skickar inom ett dygn."
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "icon": "lock",
+            "title": "Trygg betalning",
+            "text": "Betala säkert via Shopifys krypterade kassa."
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
