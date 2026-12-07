@@ -18,7 +18,7 @@
   </div>
 
   {% if products.size > 0 %}
-    <ul class="featured-collection__grid" role="list">
+    <ul class="product-grid" role="list">
       {% for product in products limit: section.settings.products_to_show %}
         <li>{% render 'product-card', product: product %}</li>
       {% endfor %}
@@ -27,24 +27,6 @@
     <p class="text-muted">{{ 'collections.empty' | t }}</p>
   {% endif %}
 </div>
-
-{% stylesheet %}
-  .featured-collection__grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: var(--space-4) var(--space-2);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  @media (min-width: 990px) {
-    .featured-collection__grid {
-      grid-template-columns: repeat(4, 1fr);
-      gap: var(--space-5) var(--space-3);
-    }
-  }
-{% endstylesheet %}
 
 {% schema %}
 {

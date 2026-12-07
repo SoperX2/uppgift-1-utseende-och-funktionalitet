@@ -261,6 +261,38 @@ hr {
   object-fit: contain;
 }
 
+/* Rutnät för produktkort: 2 kolumner på mobil, 4 på desktop */
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-4) var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 990px) {
+  .product-grid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--space-5) var(--space-3);
+  }
+}
+
+/* Rutnät för kollektionskort: 1 kolumn på mobil, 3 från surfplatta */
+.collection-grid {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 750px) {
+  .collection-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
 /* Döljer visuellt men behåller texten för skärmläsare */
 .visually-hidden {
   position: absolute !important;

@@ -1,0 +1,85 @@
+{% doc %}
+  Kollektionskort: bild på surface-bakgrund (kollektionens bild, annars första
+  produktens bild), namn och antal produkter. Bilden zoomar lite vid hover.
+
+  @param {collection} collection - Kollektionen som ska visas (kan vara tom)
+  @param {string} [fallback_title] - Namn som visas om ingen kollektion är vald
+
+  @example
+  {% render 'collection-card', collection: collection %}
+{% enddoc %}
+
+{% liquid
+  assign image = collection.featured_image | default: collection.products.first.featured_image
+  assign title = collection.title | default: fallback_title
+%}
+
+<a class="collection-card" href="{{ collection.url | default: routes.collections_url }}">
+  <div class="collection-card__media media">
+    {% if image != blank %}
+      {{
+        image
+        | image_url: width: 900
+        | image_tag:
+          loading: 'lazy',
+          widths: '400, 600, 900',
+          sizes: '(min-width: 750px) 33vw, 100vw',
+          alt: title
+      }}
+    {% else %}
+      {{ 'collection-1' | placeholder_svg_tag: 'collection-card__placeholder' }}
+    {% endif %}
+  </div>
+
+  <div class="collection-card__info">
+    <h3 class="collection-card__title">{{ title | escape }}</h3>
+    {% if collection != blank %}
+      <p class="label text-muted">
+        {{- 'collections.product_count' | t: count: collection.all_products_count -}}
+      </p>
+    {% endif %}
+  </div>
+</a>
+
+{% stylesheet %}
+  .collection-card {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .collection-card__media {
+    --media-ratio: 4 / 5;
+  }
+
+  .collection-card__media img {
+    transition: transform 600ms cubic-bezier(0.2, 0.6, 0.2, 1);
+  }
+
+  /* Subtil zoom vid hover */
+  .collection-card:hover .collection-card__media img {
+    transform: scale(1.04);
+  }
+
+  .collection-card__placeholder {
+    fill: var(--color-border);
+  }
+
+  .collection-card__info {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-2);
+    margin-block-start: var(--space-2);
+  }
+
+  .collection-card__title {
+    font-size: var(--font-size-lg);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .collection-card__media img {
+      transition: none;
+    }
+  }
+{% endstylesheet %}
