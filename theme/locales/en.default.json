@@ -29,7 +29,9 @@
   },
   "collections": {
     "title": "Collections",
+    "back_to_all": "View all products",
     "empty": "No products yet.",
+    "label": "Collection",
     "product_count": {
       "one": "{{ count }} product",
       "other": "{{ count }} products"
@@ -50,6 +52,12 @@
     "expired": "This gift card has expired",
     "expires_on": "Expires on {{ expires_on }}",
     "use_at_checkout": "Use this gift card at checkout"
+  },
+  "pagination": {
+    "label": "Pagination",
+    "next": "Next",
+    "page_of": "Page {{ current }} of {{ total }}",
+    "previous": "Previous"
   },
   "password": {
     "title": "This shop is private",
