@@ -1,0 +1,89 @@
+{
+  "404": {
+    "title": "404",
+    "not_found": "Sidan hittades inte.",
+    "back_to_shopping": "Fortsätt handla"
+  },
+  "blog": {
+    "article_comments": "Kommentarer",
+    "article_metadata_html": "{{ date }} av {{ author }}",
+    "comment_form_body": "Kommentar",
+    "comment_form_email": "E-post",
+    "comment_form_name": "Namn",
+    "comment_form_submit": "Skicka",
+    "comment_form_title": "Skriv en kommentar"
+  },
+  "cart": {
+    "checkout": "Till kassan",
+    "title": "Varukorg",
+    "update": "Uppdatera",
+    "remove": "Ta bort"
+  },
+  "customers": {
+    "login": {
+      "email": "E-post",
+      "password": "Lösenord",
+      "submit": "Logga in",
+      "title": "Logga in"
+    }
+  },
+  "collections": {
+    "title": "Kollektioner",
+    "apply": "Visa resultat",
+    "back_to_all": "Visa alla produkter",
+    "clear_filters": "Rensa alla",
+    "empty": "Inga produkter än.",
+    "empty_filtered": "Inga produkter matchar dina filter.",
+    "filter": "Filtrera",
+    "label": "Kollektion",
+    "label_all": "Sortiment",
+    "price_from": "Från (kr)",
+    "price_to": "Till (kr)",
+    "remove_filter": "Ta bort filter",
+    "sort_by": "Sortera",
+    "product_count": {
+      "one": "{{ count }} produkt",
+      "other": "{{ count }} produkter"
+    }
+  },
+  "header": {
+    "account": "Konto",
+    "cart_count": {
+      "one": "Varukorg, {{ count }} vara",
+      "other": "Varukorg, {{ count }} varor"
+    },
+    "menu": "Meny",
+    "search": "Sök"
+  },
+  "gift_card": {
+    "add_to_apple_wallet": "Lägg till i Apple Wallet",
+    "card": "Presentkort",
+    "expired": "Presentkortet har gått ut",
+    "expires_on": "Giltigt till {{ expires_on }}",
+    "use_at_checkout": "Använd presentkortet i kassan"
+  },
+  "pagination": {
+    "label": "Sidnavigering",
+    "next": "Nästa",
+    "page_of": "Sida {{ current }} av {{ total }}",
+    "previous": "Föregående"
+  },
+  "password": {
+    "title": "Butiken är inte öppen än",
+    "password": "Lösenord",
+    "enter": "Gå in"
+  },
+  "products": {
+    "price_from": "Från {{ price }}",
+    "regular_price": "Ordinarie pris",
+    "sale": "Rea",
+    "sale_price": "Reapris"
+  },
+  "search": {
+    "title": "Sök",
+    "placeholder": "Sök artiklar, sidor eller produkter",
+    "submit": "Sök",
+    "no_results_html": "Inga resultat för {{ terms }}",
+    "results_for_html": "{{ count }} resultat för {{ terms }}"
+  }
+}

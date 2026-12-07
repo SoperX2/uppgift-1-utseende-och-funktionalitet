@@ -1,0 +1,80 @@
+{
+  "general": {
+    "404": "Hittades inte",
+    "article": "Artikel",
+    "block": "Block",
+    "blog": "Blogg",
+    "cart": "Varukorg",
+    "collection": "Kollektion",
+    "collections": "Kollektioner",
+    "collection_card": "Kollektionskort",
+    "collections_grid": "Kollektionsrutnät",
+    "colors": "Färger",
+    "column": "Kolumn",
+    "content": "Innehåll",
+    "custom_section": "Egen sektion",
+    "fonts": "Typsnitt",
+    "footer": "Sidfot",
+    "group": "Grupp",
+    "header": "Sidhuvud",
+    "layout": "Layout",
+    "main": "Huvudinnehåll",
+    "page": "Sida",
+    "password": "Lösenord",
+    "primary": "Primärt",
+    "product": "Produkt",
+    "row": "Rad",
+    "search": "Sök",
+    "secondary": "Sekundärt",
+    "section": "Sektion",
+    "settings": "Inställningar",
+    "sidebar": "Sidofält",
+    "text": "Text",
+    "theme": "Tema",
+    "typography": "Typografi"
+  },
+  "labels": {
+    "accent": "Accent (rea, märken, fokus)",
+    "alignment": "Justering",
+    "background": "Bakgrund",
+    "border": "Linjer",
+    "foreground": "Text",
+    "grid_gap": "Avstånd i rutnät",
+    "grid_item_width": "Bredd på objekt i rutnät",
+    "input_corner_radius": "Hörnradie på fält",
+    "layout_direction": "Riktning",
+    "menu": "Meny",
+    "muted": "Dämpad text",
+    "padding": "Utfyllnad",
+    "page_margin": "Sidmarginal",
+    "page_width": "Sidbredd",
+    "show_payment_icons": "Visa betalikoner",
+    "surface": "Yta (bildbakgrunder, sektioner)",
+    "text_style": "Textstil",
+    "text": "Text"
+  },
+  "options": {
+    "alignment": {
+      "left": "Vänster",
+      "center": "Mitten",
+      "right": "Höger"
+    },
+    "direction": {
+      "horizontal": "Horisontell",
+      "vertical": "Vertikal"
+    },
+    "page_width": {
+      "narrow": "Smal",
+      "wide": "Bred"
+    },
+    "size": {
+      "large": "Stor",
+      "small": "Liten"
+    },
+    "text_style": {
+      "title": "Rubrik",
+      "subtitle": "Underrubrik",
+      "normal": "Brödtext"
+    }
+  }
+}
