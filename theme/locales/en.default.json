@@ -36,6 +36,7 @@
     "empty_filtered": "No products match your filters.",
     "filter": "Filter",
     "label": "Collection",
+    "label_all": "Browse",
     "price_from": "From (kr)",
     "price_to": "To (kr)",
     "remove_filter": "Remove filter",
