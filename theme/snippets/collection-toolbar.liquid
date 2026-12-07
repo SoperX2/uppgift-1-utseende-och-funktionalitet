@@ -1,0 +1,321 @@
+{% doc %}
+  Verktygsrad för kollektionssidan: filter (bara om butiken har några) och
+  sortering. Allt ligger i ett GET-formulär, så sortering och filter behålls
+  tillsammans när sidan laddas om.
+
+  @param {collection} collection - Aktuell kollektion
+
+  @example
+  {% render 'collection-toolbar', collection: collection %}
+{% enddoc %}
+
+{% liquid
+  assign current_sort = collection.sort_by | default: collection.default_sort_by
+  assign has_active_filters = false
+  for filter in collection.filters
+    if filter.active_values.size > 0 or filter.min_value.value != nil or filter.max_value.value != nil
+      assign has_active_filters = true
+    endif
+  endfor
+%}
+
+<form class="toolbar" action="{{ collection.url }}" method="get" data-collection-toolbar>
+  <div class="toolbar__row">
+    {% if collection.filters.size > 0 %}
+      <div class="toolbar__filters">
+        <span class="label text-muted">{{ 'collections.filter' | t }}</span>
+
+        {% for filter in collection.filters %}
+          <details class="toolbar__filter">
+            <summary class="toolbar__filter-toggle">
+              {{ filter.label | escape }}
+              {% if filter.active_values.size > 0 %}
+                <span class="toolbar__filter-count">({{ filter.active_values.size }})</span>
+              {% endif %}
+            </summary>
+
+            <div class="toolbar__filter-panel">
+              {% case filter.type %}
+                {% when 'list', 'boolean' %}
+                  <ul class="toolbar__filter-list" role="list">
+                    {% for value in filter.values %}
+                      {% assign input_id = 'Filter-' | append: filter.param_name | append: '-' | append: forloop.index %}
+                      <li>
+                        <input
+                          type="checkbox"
+                          id="{{ input_id | handleize }}"
+                          name="{{ value.param_name }}"
+                          value="{{ value.value }}"
+                          {% if value.active %}
+                            checked
+                          {% endif %}
+                          {% if value.count == 0 and value.active == false %}
+                            disabled
+                          {% endif %}
+                        >
+                        <label for="{{ input_id | handleize }}">
+                          {{ value.label | escape }}
+                          <span class="text-muted">({{ value.count }})</span>
+                        </label>
+                      </li>
+                    {% endfor %}
+                  </ul>
+
+                {% when 'price_range' %}
+                  {% liquid
+                    # Priser kommer i ören; fälten visar hela kronor
+                    assign range_max = filter.range_max | plus: 99 | divided_by: 100
+                    if filter.min_value.value != nil
+                      assign min_value = filter.min_value.value | divided_by: 100
+                    else
+                      assign min_value = ''
+                    endif
+                    if filter.max_value.value != nil
+                      assign max_value = filter.max_value.value | divided_by: 100
+                    else
+                      assign max_value = ''
+                    endif
+                  %}
+                  <div class="toolbar__price">
+                    <label>
+                      <span class="label text-muted">{{ 'collections.price_from' | t }}</span>
+                      <input
+                        type="number"
+                        name="{{ filter.min_value.param_name }}"
+                        value="{{ min_value }}"
+                        placeholder="0"
+                        min="0"
+                        max="{{ range_max }}"
+                        inputmode="numeric"
+                      >
+                    </label>
+                    <label>
+                      <span class="label text-muted">{{ 'collections.price_to' | t }}</span>
+                      <input
+                        type="number"
+                        name="{{ filter.max_value.param_name }}"
+                        value="{{ max_value }}"
+                        placeholder="{{ range_max }}"
+                        min="0"
+                        max="{{ range_max }}"
+                        inputmode="numeric"
+                      >
+                    </label>
+                  </div>
+              {% endcase %}
+            </div>
+          </details>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <div class="toolbar__sort">
+      <label class="label text-muted" for="SortBy">{{ 'collections.sort_by' | t }}</label>
+      <select id="SortBy" name="sort_by">
+        {% for option in collection.sort_options %}
+          <option
+            value="{{ option.value }}"
+            {% if option.value == current_sort %}
+              selected
+            {% endif %}
+          >
+            {{- option.name | escape -}}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    {% # Fungerar även utan JavaScript: Enter eller knappen skickar formuläret %}
+    <noscript><button class="btn btn--secondary" type="submit">{{ 'collections.apply' | t }}</button></noscript>
+  </div>
+
+  {% if has_active_filters %}
+    <ul class="toolbar__active" role="list">
+      {% for filter in collection.filters %}
+        {% if filter.type == 'price_range' %}
+          {% if filter.min_value.value != nil or filter.max_value.value != nil %}
+            {% liquid
+              assign from = filter.min_value.value | default: 0 | money_without_trailing_zeros
+              assign to = filter.max_value.value | default: filter.range_max | money_without_trailing_zeros
+            %}
+            <li>
+              <a class="toolbar__chip" href="{{ filter.url_to_remove }}">
+                {{ from }}–{{ to }} <span aria-hidden="true">×</span>
+                <span class="visually-hidden">{{ 'collections.remove_filter' | t }}</span>
+              </a>
+            </li>
+          {% endif %}
+        {% else %}
+          {% for value in filter.active_values %}
+            <li>
+              <a class="toolbar__chip" href="{{ value.url_to_remove }}">
+                {{ filter.label | escape }}: {{ value.label | escape }} <span aria-hidden="true">×</span>
+                <span class="visually-hidden">{{ 'collections.remove_filter' | t }}</span>
+              </a>
+            </li>
+          {% endfor %}
+        {% endif %}
+      {% endfor %}
+      <li>
+        <a class="toolbar__clear" href="{{ collection.url }}?sort_by={{ current_sort }}">
+          {{- 'collections.clear_filters' | t -}}
+        </a>
+      </li>
+    </ul>
+  {% endif %}
+</form>
+
+{% javascript %}
+  // Skicka formuläret direkt när sortering eller filter ändras.
+  // Tomma prisfält stängs av först så att de inte hamnar i adressen.
+  document.addEventListener('change', (event) => {
+    const form = event.target.closest('[data-collection-toolbar]');
+    if (!form) return;
+
+    form.querySelectorAll('input[type="number"]').forEach((input) => {
+      input.disabled = input.value === '';
+    });
+    form.requestSubmit();
+  });
+{% endjavascript %}
+
+{% stylesheet %}
+  .toolbar {
+    margin-block-end: var(--space-4);
+    padding-block: var(--space-2);
+    border-block: var(--border-width) solid var(--color-border);
+  }
+
+  .toolbar__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+
+  .toolbar__filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-3);
+  }
+
+  .toolbar__filter {
+    position: relative;
+  }
+
+  .toolbar__filter-toggle {
+    list-style: none;
+    cursor: pointer;
+    font-weight: 500;
+  }
+
+  .toolbar__filter-toggle::-webkit-details-marker {
+    display: none;
+  }
+
+  .toolbar__filter-toggle::after {
+    content: '';
+    display: inline-block;
+    width: 0.4em;
+    height: 0.4em;
+    margin-inline-start: 0.5em;
+    border-right: 1.5px solid currentcolor;
+    border-bottom: 1.5px solid currentcolor;
+    transform: translateY(-0.2em) rotate(45deg);
+  }
+
+  .toolbar__filter[open] .toolbar__filter-toggle::after {
+    transform: translateY(0.05em) rotate(-135deg);
+  }
+
+  .toolbar__filter-panel {
+    position: absolute;
+    z-index: 5;
+    top: calc(100% + var(--space-1));
+    left: 0;
+    min-width: 14rem;
+    max-height: 20rem;
+    overflow-y: auto;
+    padding: var(--space-2);
+    background-color: var(--color-background);
+    border: var(--border-width) solid var(--color-border);
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.06);
+  }
+
+  .toolbar__filter-list {
+    display: grid;
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .toolbar__filter-list li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+  }
+
+  .toolbar__filter-list input {
+    accent-color: var(--color-foreground);
+  }
+
+  .toolbar__filter-list input:disabled + label {
+    opacity: 0.4;
+  }
+
+  .toolbar__price {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-1);
+  }
+
+  .toolbar__price input,
+  .toolbar__sort select {
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    border: var(--border-width) solid var(--color-border);
+  }
+
+  .toolbar__sort {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    margin-inline-start: auto;
+  }
+
+  .toolbar__sort select {
+    width: auto;
+    cursor: pointer;
+  }
+
+  .toolbar__active {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1);
+    margin: var(--space-2) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .toolbar__chip {
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: 999px;
+    font-size: var(--font-size-sm);
+    text-decoration: none;
+  }
+
+  .toolbar__chip:hover {
+    border-color: var(--color-foreground);
+  }
+
+  .toolbar__clear {
+    font-size: var(--font-size-sm);
+    text-underline-offset: 0.2em;
+  }
+{% endstylesheet %}

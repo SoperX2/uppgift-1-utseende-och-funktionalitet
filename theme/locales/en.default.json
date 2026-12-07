@@ -29,9 +29,17 @@
   },
   "collections": {
     "title": "Collections",
+    "apply": "Apply",
     "back_to_all": "View all products",
+    "clear_filters": "Clear all",
     "empty": "No products yet.",
+    "empty_filtered": "No products match your filters.",
+    "filter": "Filter",
     "label": "Collection",
+    "price_from": "From (kr)",
+    "price_to": "To (kr)",
+    "remove_filter": "Remove filter",
+    "sort_by": "Sort by",
     "product_count": {
       "one": "{{ count }} product",
       "other": "{{ count }} products"

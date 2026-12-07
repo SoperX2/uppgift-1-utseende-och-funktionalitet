@@ -1,5 +1,6 @@
 {% comment %}
-  Kollektionssidan: sidhuvud, produktgrid med 24 produkter per sida,
+  Kollektionssidan: sidhuvud, verktygsrad (filter och sortering),
+  produktgrid med 24 produkter per sida,
   föregående/nästa-länkar och ett tomt läge.
 {% endcomment %}
 
@@ -17,6 +18,11 @@
         {{- 'collections.product_count' | t: count: collection.products_count -}}
       </p>
     </header>
+
+    {% # Verktygsraden visas när kollektionen har produkter, även om filtren ger noll träffar %}
+    {% if collection.all_products_count > 0 %}
+      {% render 'collection-toolbar', collection: collection %}
+    {% endif %}
 
     {% if collection.products.size > 0 %}
       <ul class="product-grid" role="list">
@@ -50,7 +56,11 @@
       {% endif %}
     {% else %}
       <div class="collection__empty">
-        <p>{{ 'collections.empty' | t }}</p>
+        {% if collection.all_products_count > 0 %}
+          <p>{{ 'collections.empty_filtered' | t }}</p>
+        {% else %}
+          <p>{{ 'collections.empty' | t }}</p>
+        {% endif %}
         <a class="btn" href="{{ routes.all_products_collection_url }}">{{ 'collections.back_to_all' | t }}</a>
       </div>
     {% endif %}
