@@ -1,8 +1,7 @@
 {% doc %}
   Produktkort: kvadratisk bild på surface-bakgrund, märken, titel och pris.
 
-  Märken i accentfärg visas för taggarna cgc, cbcs och rea. "Rea" visas också
-  när produkten har ett jämförpris som är högre än priset.
+  Märkena (CGC, CBCS, Rea) kommer från snippeten product-badges.
 
   @param {product} product - Produkten som ska visas
 
@@ -16,7 +15,6 @@
     assign on_sale = true
   endif
 
-  assign tags = product.tags | join: ',' | downcase | split: ','
   assign image_alt = product.featured_image.alt | default: product.title
   assign price_min = product.price_min | money
 %}
@@ -40,15 +38,7 @@
 
       {% # Märken uppe till vänster över bilden %}
       <div class="product-card__badges">
-        {% if tags contains 'cgc' %}
-          <span class="badge badge--accent">CGC</span>
-        {% endif %}
-        {% if tags contains 'cbcs' %}
-          <span class="badge badge--accent">CBCS</span>
-        {% endif %}
-        {% if on_sale or tags contains 'rea' %}
-          <span class="badge badge--accent">{{ 'products.sale' | t }}</span>
-        {% endif %}
+        {%- render 'product-badges', product: product -%}
       </div>
     </div>
 

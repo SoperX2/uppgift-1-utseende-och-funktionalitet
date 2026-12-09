@@ -1,0 +1,33 @@
+{% doc %}
+  Märken i accentfärg för en produkt. Används av produktkortet och produktsidan,
+  så att logiken bara finns på ett ställe.
+
+  - CGC och CBCS visas när produkten har taggen (skiftläget spelar ingen roll).
+  - "Rea" visas vid taggen rea, eller när jämförpriset är högre än priset.
+
+  Snippeten skriver bara ut märkena. Omslutande element väljer den som anropar.
+
+  @param {product} product - Produkten vars märken ska visas
+
+  @example
+  {% render 'product-badges', product: product %}
+{% enddoc %}
+
+{% liquid
+  assign tags = product.tags | join: ',' | downcase | split: ','
+
+  assign on_sale = false
+  if product.compare_at_price > product.price
+    assign on_sale = true
+  endif
+%}
+
+{%- if tags contains 'cgc' -%}
+  <span class="badge badge--accent">CGC</span>
+{%- endif -%}
+{%- if tags contains 'cbcs' -%}
+  <span class="badge badge--accent">CBCS</span>
+{%- endif -%}
+{%- if on_sale or tags contains 'rea' -%}
+  <span class="badge badge--accent">{{ 'products.sale' | t }}</span>
+{%- endif -%}

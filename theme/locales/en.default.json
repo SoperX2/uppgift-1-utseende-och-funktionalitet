@@ -74,10 +74,18 @@
     "enter": "Enter"
   },
   "products": {
+    "add_to_cart": "Add to cart",
+    "gallery": "Product images",
+    "more_from": "More from {{ collection }}",
+    "only_one_left": "Only 1 left in stock",
     "price_from": "From {{ price }}",
     "regular_price": "Regular price",
     "sale": "Sale",
-    "sale_price": "Sale price"
+    "sale_price": "Sale price",
+    "show_image": "Show image {{ index }} of {{ count }}",
+    "sold_out": "Sold out",
+    "variant": "Variant",
+    "view_all": "View all"
   },
   "search": {
     "title": "Search",

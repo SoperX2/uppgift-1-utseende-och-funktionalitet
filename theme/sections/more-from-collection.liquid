@@ -1,0 +1,48 @@
+{% comment %}
+  "Mer från [kollektion]" på produktsidan: produkter från produktens första
+  kollektion, utom den produkt som visas. Sektionen döljs om inget finns att visa.
+{% endcomment %}
+
+{% liquid
+  assign source = product.collections.first
+  assign max = section.settings.products_to_show
+  assign shown = 0
+%}
+
+{% if source and source.products_count > 1 %}
+  <div class="more-from">
+    <div class="section-header">
+      <h2>{{ 'products.more_from' | t: collection: source.title }}</h2>
+      <a class="section-header__link" href="{{ source.url }}">{{ 'products.view_all' | t }}</a>
+    </div>
+
+    <ul class="product-grid" role="list">
+      {% for item in source.products %}
+        {% if item.id != product.id and shown < max %}
+          <li>{% render 'product-card', product: item %}</li>
+          {% assign shown = shown | plus: 1 %}
+        {% endif %}
+      {% endfor %}
+    </ul>
+  </div>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Mer från kollektionen",
+  "settings": [
+    {
+      "type": "range",
+      "id": "products_to_show",
+      "label": "Antal produkter",
+      "min": 2,
+      "max": 8,
+      "step": 2,
+      "default": 4
+    }
+  ],
+  "enabled_on": {
+    "templates": ["product"]
+  }
+}
+{% endschema %}

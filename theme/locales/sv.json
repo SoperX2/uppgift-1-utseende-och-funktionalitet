@@ -74,10 +74,18 @@
     "enter": "Gå in"
   },
   "products": {
+    "add_to_cart": "Lägg i varukorgen",
+    "gallery": "Produktbilder",
+    "more_from": "Mer från {{ collection }}",
+    "only_one_left": "Endast 1 i lager",
     "price_from": "Från {{ price }}",
     "regular_price": "Ordinarie pris",
     "sale": "Rea",
-    "sale_price": "Reapris"
+    "sale_price": "Reapris",
+    "show_image": "Visa bild {{ index }} av {{ count }}",
+    "sold_out": "Slutsåld",
+    "variant": "Variant",
+    "view_all": "Visa alla"
   },
   "search": {
     "title": "Sök",

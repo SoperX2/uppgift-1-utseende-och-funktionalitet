@@ -12,9 +12,16 @@
     "main": {
       "type": "product",
       "settings": {}
+    },
+    "more_from": {
+      "type": "more-from-collection",
+      "settings": {
+        "products_to_show": 4
+      }
     }
   },
   "order": [
-    "main"
+    "main",
+    "more_from"
   ]
 }

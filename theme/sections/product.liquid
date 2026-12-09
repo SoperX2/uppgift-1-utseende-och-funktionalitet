@@ -1,50 +1,445 @@
 {% comment %}
-  This section is used in the product template to render product page with
-  media, content, and add-to-cart form.
-
-  https://shopify.dev/docs/storefronts/themes/architecture/templates/product
+  Produktsidan har två kolumner på desktop och staplas på mobil.
+  Vänster: bildgalleri. Mobil: horisontell scroll-snap. Desktop: stor bild med miniatyrer under.
+  Höger (sticky på desktop): typ, titel, märken, pris, köpformulär, beskrivning och två infofält.
 {% endcomment %}
 
-<div class="product-images">
-  {% for image in product.images %}
-    {% render 'image', class: 'product-image', image: image %}
-  {% endfor %}
+{% liquid
+  assign current_variant = product.selected_or_first_available_variant
+
+  assign on_sale = false
+  if current_variant.compare_at_price > current_variant.price
+    assign on_sale = true
+  endif
+
+  # "Endast 1 i lager" visas bara när Shopify räknar lagret och exakt en finns kvar
+  assign only_one_left = false
+  if current_variant.available and current_variant.inventory_management == 'shopify' and current_variant.inventory_quantity == 1
+    assign only_one_left = true
+  endif
+
+  capture badges
+    render 'product-badges', product: product
+  endcapture
+%}
+
+<div class="product">
+  {% # Bildgalleri %}
+  <product-gallery class="product__gallery">
+    {% if product.images.size > 0 %}
+      <ul
+        class="product__slides"
+        role="list"
+        aria-label="{{ 'products.gallery' | t }}"
+        data-gallery-track
+        tabindex="0"
+      >
+        {% for image in product.images %}
+          {% liquid
+            assign image_alt = image.alt | default: product.title
+            assign loading = 'lazy'
+            assign priority = 'auto'
+            if forloop.first
+              assign loading = 'eager'
+              assign priority = 'high'
+            endif
+          %}
+          <li class="product__slide media" data-gallery-slide>
+            {{
+              image
+              | image_url: width: 1400
+              | image_tag:
+                loading: loading,
+                fetchpriority: priority,
+                widths: '500, 700, 900, 1100, 1400',
+                sizes: '(min-width: 990px) 55vw, 88vw',
+                alt: image_alt
+            }}
+          </li>
+        {% endfor %}
+      </ul>
+
+      {% if product.images.size > 1 %}
+        <ul class="product__thumbs" role="list">
+          {% for image in product.images %}
+            <li>
+              <button
+                type="button"
+                class="product__thumb media"
+                data-gallery-thumb="{{ forloop.index0 }}"
+                {% if forloop.first %}
+                  aria-current="true"
+                {% endif %}
+              >
+                <span class="visually-hidden">
+                  {{- 'products.show_image' | t: index: forloop.index, count: forloop.length -}}
+                </span>
+                {{ image | image_url: width: 200 | image_tag: loading: 'lazy', alt: '' }}
+              </button>
+            </li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    {% else %}
+      <div class="product__slide media">
+        {{ 'product-1' | placeholder_svg_tag: 'product__placeholder' }}
+      </div>
+    {% endif %}
+  </product-gallery>
+
+  {% # Produktinformation %}
+  <div class="product__info">
+    {% if product.type != blank %}
+      <p class="label text-muted">{{ product.type | escape }}</p>
+    {% endif %}
+
+    <h1 class="product__title">{{ product.title | escape }}</h1>
+
+    {% if badges != blank %}
+      <div class="product__badges">{{ badges }}</div>
+    {% endif %}
+
+    <p class="product__price">
+      {% if on_sale %}
+        <span class="visually-hidden">{{ 'products.sale_price' | t }}</span>
+        <span class="price price--sale">{{ current_variant.price | money }}</span>
+        <span class="visually-hidden">{{ 'products.regular_price' | t }}</span>
+        <s class="price price--compare">{{ current_variant.compare_at_price | money }}</s>
+      {% else %}
+        <span class="price">{{ current_variant.price | money }}</span>
+      {% endif %}
+    </p>
+
+    {% form 'product', product, class: 'product__form' %}
+      {% if product.variants.size > 1 %}
+        <div class="product__variant">
+          <label class="label" for="Variant-{{ section.id }}">{{ 'products.variant' | t }}</label>
+          <select id="Variant-{{ section.id }}" name="id" data-variant-select>
+            {% for variant in product.variants %}
+              <option
+                value="{{ variant.id }}"
+                {% if variant == current_variant %}
+                  selected
+                {% endif %}
+              >
+                {{ variant.title | escape }}
+                {%- unless variant.available %} – {{ 'products.sold_out' | t }}{% endunless %}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+      {% else %}
+        <input type="hidden" name="id" value="{{ current_variant.id }}">
+      {% endif %}
+
+      {% if only_one_left %}
+        <p class="product__stock">{{ 'products.only_one_left' | t }}</p>
+      {% endif %}
+
+      {% if current_variant.available %}
+        <button type="submit" name="add" class="btn product__submit">
+          {{ 'products.add_to_cart' | t }}
+        </button>
+      {% else %}
+        <button type="button" class="btn product__submit" disabled>
+          {{ 'products.sold_out' | t }}
+        </button>
+      {% endif %}
+    {% endform %}
+
+    {% if product.description != blank %}
+      <div class="product__description">{{ product.description }}</div>
+    {% endif %}
+
+    <div class="product__details">
+      {% if section.settings.condition_text != blank %}
+        <details class="product__detail">
+          <summary>{{ section.settings.condition_heading | escape }}</summary>
+          <div class="product__detail-content">{{ section.settings.condition_text }}</div>
+        </details>
+      {% endif %}
+
+      {% if section.settings.shipping_text != blank %}
+        <details class="product__detail">
+          <summary>{{ section.settings.shipping_heading | escape }}</summary>
+          <div class="product__detail-content">{{ section.settings.shipping_text }}</div>
+        </details>
+      {% endif %}
+    </div>
+  </div>
 </div>
 
-<div class="product-info">
-  <h1>{{ product.title }}</h1>
-  <p>{{ product.price | money }}</p>
-  <p>{{ product.description }}</p>
-</div>
+{% stylesheet %}
+  .product {
+    display: grid;
+    gap: var(--space-5);
+    padding-block-start: var(--space-4);
+  }
 
-<div class="product-form">
-  {% form 'product', product %}
-    {% assign current_variant = product.selected_or_first_available_variant %}
+  /* Galleri: mobil = horisontell scroll-snap där nästa bild tittar fram */
+  .product__gallery {
+    display: block;
+    min-width: 0;
+  }
 
-    <select name="id">
-      {% for variant in product.variants %}
-        <option
-          value="{{ variant.id }}"
-          {% if variant == current_variant %}
-            selected="selected"
-          {% endif %}
-        >
-          {{ variant.title }} - {{ variant.price | money }}
-        </option>
-      {% endfor %}
-    </select>
+  .product__slides {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 88%;
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    list-style: none;
+  }
 
-    <input type="text" name="quantity" min="1" value="1">
+  .product__slides::-webkit-scrollbar {
+    display: none;
+  }
 
-    <input type="submit" value="Add to cart">
-    {{ form | payment_button }}
-  {% endform %}
-</div>
+  .product__slide {
+    scroll-snap-align: start;
+  }
+
+  .product__slide img {
+    padding: 6%;
+  }
+
+  .product__placeholder {
+    fill: var(--color-border);
+  }
+
+  .product__thumbs {
+    display: none;
+  }
+
+  /* Information */
+  .product__title {
+    margin-block-start: var(--space-1);
+    font-size: var(--font-size-2xl);
+  }
+
+  .product__badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    margin-block-start: var(--space-2);
+  }
+
+  .product__price {
+    margin-block-start: var(--space-3);
+    font-size: var(--font-size-lg);
+  }
+
+  .product__form {
+    display: grid;
+    gap: var(--space-2);
+    margin-block-start: var(--space-4);
+  }
+
+  .product__variant {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .product__variant select {
+    padding: 0.75rem var(--space-2);
+    border: var(--border-width) solid var(--color-border);
+  }
+
+  .product__stock {
+    color: var(--color-accent);
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+  }
+
+  .product__submit {
+    width: 100%;
+    padding-block: 1rem;
+  }
+
+  .product__description {
+    margin-block-start: var(--space-5);
+  }
+
+  .product__description > * + * {
+    margin-block-start: var(--space-2);
+  }
+
+  /* Infofält: tunna linjer mellan rutorna */
+  .product__details {
+    margin-block-start: var(--space-5);
+    border-top: var(--border-width) solid var(--color-border);
+  }
+
+  .product__detail {
+    border-bottom: var(--border-width) solid var(--color-border);
+  }
+
+  .product__detail summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-block: var(--space-2);
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .product__detail summary::-webkit-details-marker {
+    display: none;
+  }
+
+  /* Plustecken som blir minus när rutan är öppen */
+  .product__detail summary::after {
+    content: '+';
+    font-size: var(--font-size-lg);
+    font-weight: 400;
+    line-height: 1;
+  }
+
+  .product__detail[open] summary::after {
+    content: '\2212';
+  }
+
+  .product__detail-content {
+    padding-block-end: var(--space-3);
+    color: var(--color-muted);
+  }
+
+  .product__detail-content > * + * {
+    margin-block-start: var(--space-1);
+  }
+
+  /* Desktop: två kolumner, en bild i taget med miniatyrer under, sticky info */
+  @media (min-width: 990px) {
+    .product {
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      gap: var(--space-6);
+      align-items: start;
+      padding-block-start: var(--space-5);
+    }
+
+    .product__slides {
+      grid-auto-columns: 100%;
+      gap: 0;
+    }
+
+    .product__thumbs {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(4.5rem, 1fr));
+      gap: var(--space-1);
+      margin: var(--space-1) 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .product__thumb {
+      width: 100%;
+      padding: 0;
+      border: var(--border-width) solid transparent;
+      cursor: pointer;
+      transition: border-color var(--transition);
+    }
+
+    .product__thumb img {
+      width: 100%;
+      height: 100%;
+      padding: 10%;
+      object-fit: contain;
+    }
+
+    .product__thumb:hover,
+    .product__thumb[aria-current='true'] {
+      border-color: var(--color-foreground);
+    }
+
+    .product__info {
+      position: sticky;
+      top: calc(var(--header-height, 4.5rem) + var(--space-3));
+    }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  /* Galleri: miniatyrerna bläddrar i bildraden och markerar vilken bild som visas */
+  if (!customElements.get('product-gallery')) {
+    customElements.define(
+      'product-gallery',
+      class extends HTMLElement {
+        connectedCallback() {
+          this.track = this.querySelector('[data-gallery-track]');
+          this.thumbs = [...this.querySelectorAll('[data-gallery-thumb]')];
+          if (!this.track || this.thumbs.length === 0) return;
+
+          this.thumbs.forEach((thumb) => {
+            thumb.addEventListener('click', () => {
+              const slide = this.track.children[Number(thumb.dataset.galleryThumb)];
+              this.track.scrollTo({ left: slide.offsetLeft - this.track.offsetLeft, behavior: 'smooth' });
+            });
+          });
+
+          this.track.addEventListener('scroll', () => this.updateCurrent(), { passive: true });
+        }
+
+        updateCurrent() {
+          const index = Math.round(this.track.scrollLeft / this.track.clientWidth);
+          this.thumbs.forEach((thumb, i) => thumb.setAttribute('aria-current', String(i === index)));
+        }
+      }
+    );
+  }
+
+  /* Variantväljaren laddar om sidan med vald variant, så att pris och lager stämmer */
+  document.addEventListener('change', (event) => {
+    const select = event.target.closest('[data-variant-select]');
+    if (!select) return;
+    const url = new URL(window.location.href);
+    url.searchParams.set('variant', select.value);
+    window.location.replace(url.toString());
+  });
+{% endjavascript %}
 
 {% schema %}
 {
   "name": "t:general.product",
-  "settings": [],
+  "settings": [
+    {
+      "type": "header",
+      "content": "Skick och gradering"
+    },
+    {
+      "type": "text",
+      "id": "condition_heading",
+      "label": "Rubrik",
+      "default": "Skick och gradering"
+    },
+    {
+      "type": "richtext",
+      "id": "condition_text",
+      "label": "Text",
+      "default": "<p>Alla exemplar är kontrollerade och beskrivs ärligt. Graderade serietidningar är bedömda av CGC eller CBCS och levereras i förseglad slab. Ograderade tidningar och minifigurer säljs i det skick som syns på bilderna.</p>"
+    },
+    {
+      "type": "header",
+      "content": "Frakt och retur"
+    },
+    {
+      "type": "text",
+      "id": "shipping_heading",
+      "label": "Rubrik",
+      "default": "Frakt och retur"
+    },
+    {
+      "type": "richtext",
+      "id": "shipping_text",
+      "label": "Text",
+      "default": "<p>Vi skickar inom 1–2 arbetsdagar, väl skyddat i styvt kartongemballage. Du har 14 dagars ångerrätt från att du tagit emot varan.</p>"
+    }
+  ],
   "disabled_on": {
     "groups": ["header", "footer"]
   }
