@@ -17,7 +17,11 @@
     "checkout": "Checkout",
     "title": "Cart",
     "update": "Update",
-    "remove": "Remove"
+    "remove": "Remove",
+    "empty": "Your cart is empty.",
+    "quantity": "Quantity",
+    "shipping_note": "Shipping calculated at checkout",
+    "subtotal": "Subtotal"
   },
   "customers": {
     "login": {

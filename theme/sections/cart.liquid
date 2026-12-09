@@ -1,33 +1,247 @@
 {% comment %}
-  This section is used in the cart template to render /cart page with an
-  overview of the items in customer's cart.
-
-  https://shopify.dev/docs/storefronts/themes/architecture/templates/cart
+  Varukorgen: rader med bild, titel, pris, antal och "Ta bort",
+  och en sammanfattning med delsumma och knapp till kassan.
+  Desktop: raderna till vänster, sammanfattningen till höger. Mobil: staplat.
+  När korgen är tom visas en text och en knapp till alla produkter.
 {% endcomment %}
 
-<h1>{{ 'cart.title' | t }}</h1>
+<div class="cart">
+  <header class="cart__header">
+    <h1 class="cart__title">{{ 'cart.title' | t }}</h1>
+    {% if cart.item_count > 0 %}
+      <p class="label text-muted">{{ 'collections.product_count' | t: count: cart.item_count }}</p>
+    {% endif %}
+  </header>
 
-<form action="{{ routes.cart_url }}" method="post">
-  <table>
-    {% for item in cart.items %}
-      <tr>
-        <td>
-          {% render 'image', image: item.image, url: item.url %}
-        </td>
-        <td>
-          <p>{{ item.product.title }}</p>
-          {{ 'cart.remove' | t | link_to: item.url_to_remove }}
-        </td>
-        <td>
-          <input type="text" name="updates[]" value="{{ item.quantity }}">
-          <input type="submit" value="{{ 'cart.update' | t }}">
-        </td>
-      </tr>
-    {% endfor %}
-  </table>
+  {% if cart.item_count > 0 %}
+    <form action="{{ routes.cart_url }}" method="post" class="cart__form" data-cart-form>
+      <ul class="cart__items" role="list">
+        {% for item in cart.items %}
+          {% assign image_alt = item.image.alt | default: item.product.title %}
+          <li class="cart-item">
+            <a class="cart-item__media media" href="{{ item.url }}" tabindex="-1" aria-hidden="true">
+              {% if item.image %}
+                {{ item.image | image_url: width: 300 | image_tag: loading: 'lazy', widths: '150, 300', sizes: '8rem', alt: image_alt }}
+              {% else %}
+                {{ 'product-1' | placeholder_svg_tag: 'cart-item__placeholder' }}
+              {% endif %}
+            </a>
 
-  <input type="submit" name="checkout" value="{{ 'cart.checkout' | t }}">
-</form>
+            <div class="cart-item__info">
+              <a class="cart-item__title" href="{{ item.url }}">{{ item.product.title | escape }}</a>
+              {% unless item.product.has_only_default_variant %}
+                <p class="cart-item__variant text-muted">{{ item.variant.title | escape }}</p>
+              {% endunless %}
+              <p class="cart-item__unit text-muted">{{ item.final_price | money }}</p>
+
+              <div class="cart-item__actions">
+                <label class="visually-hidden" for="Quantity-{{ forloop.index }}">
+                  {{- 'cart.quantity' | t -}}
+                </label>
+                <input
+                  class="cart-item__quantity"
+                  id="Quantity-{{ forloop.index }}"
+                  type="number"
+                  name="updates[]"
+                  value="{{ item.quantity }}"
+                  min="0"
+                  inputmode="numeric"
+                >
+                <a class="cart-item__remove" href="{{ item.url_to_remove }}">
+                  {{- 'cart.remove' | t -}}
+                  <span class="visually-hidden">: {{ item.product.title | escape }}</span>
+                </a>
+              </div>
+            </div>
+
+            <p class="cart-item__price">
+              {% if item.original_line_price > item.final_line_price %}
+                <span class="price price--sale">{{ item.final_line_price | money }}</span>
+                <s class="price price--compare">{{ item.original_line_price | money }}</s>
+              {% else %}
+                <span class="price">{{ item.final_line_price | money }}</span>
+              {% endif %}
+            </p>
+          </li>
+        {% endfor %}
+      </ul>
+
+      <aside class="cart__summary">
+        <div class="cart__subtotal">
+          <span>{{ 'cart.subtotal' | t }}</span>
+          <span class="price">{{ cart.total_price | money_with_currency }}</span>
+        </div>
+        <p class="cart__note text-muted">{{ 'cart.shipping_note' | t }}</p>
+
+        <noscript>
+          <button type="submit" class="btn btn--secondary cart__button">{{ 'cart.update' | t }}</button>
+        </noscript>
+        <button type="submit" name="checkout" class="btn cart__button">{{ 'cart.checkout' | t }}</button>
+      </aside>
+    </form>
+  {% else %}
+    <div class="cart__empty">
+      <p>{{ 'cart.empty' | t }}</p>
+      <a class="btn" href="{{ routes.all_products_collection_url }}">{{ 'collections.back_to_all' | t }}</a>
+    </div>
+  {% endif %}
+</div>
+
+{% stylesheet %}
+  .cart__header {
+    padding-block: var(--space-6) var(--space-4);
+  }
+
+  .cart__title {
+    margin-block-end: var(--space-1);
+    font-size: var(--font-size-hero);
+    line-height: 1;
+    letter-spacing: -0.035em;
+  }
+
+  .cart__form {
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  .cart__items {
+    margin: 0;
+    padding: 0;
+    border-top: var(--border-width) solid var(--color-border);
+    list-style: none;
+  }
+
+  /* En rad: bild | titel, antal och Ta bort | radpris */
+  .cart-item {
+    display: grid;
+    grid-template-columns: 5.5rem 1fr auto;
+    gap: var(--space-2);
+    align-items: start;
+    padding-block: var(--space-3);
+    border-bottom: var(--border-width) solid var(--color-border);
+  }
+
+  .cart-item__media img {
+    padding: 8%;
+  }
+
+  .cart-item__placeholder {
+    fill: var(--color-border);
+  }
+
+  .cart-item__title {
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .cart-item__title:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .cart-item__variant,
+  .cart-item__unit {
+    font-size: var(--font-size-sm);
+  }
+
+  .cart-item__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-block-start: var(--space-2);
+  }
+
+  .cart-item__quantity {
+    width: 4.5rem;
+    padding: 0.5rem 0.75rem;
+    border: var(--border-width) solid var(--color-border);
+  }
+
+  .cart-item__remove {
+    color: var(--color-muted);
+    font-size: var(--font-size-sm);
+    text-underline-offset: 0.2em;
+  }
+
+  .cart-item__remove:hover {
+    color: var(--color-foreground);
+  }
+
+  .cart-item__price {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    text-align: right;
+  }
+
+  .cart-item__price .price--compare {
+    margin-inline-start: 0;
+  }
+
+  /* Sammanfattning på surface-bakgrund */
+  .cart__summary {
+    display: grid;
+    gap: var(--space-2);
+    align-self: start;
+    padding: var(--space-4);
+    background-color: var(--color-surface);
+  }
+
+  .cart__subtotal {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-2);
+    font-size: var(--font-size-lg);
+    font-weight: 600;
+  }
+
+  .cart__note {
+    font-size: var(--font-size-sm);
+  }
+
+  .cart__button {
+    width: 100%;
+    padding-block: 1rem;
+  }
+
+  .cart__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+    padding: var(--space-6) var(--space-4);
+    background-color: var(--color-surface);
+  }
+
+  @media (min-width: 750px) {
+    .cart-item {
+      grid-template-columns: 8rem 1fr auto;
+      gap: var(--space-3);
+    }
+  }
+
+  @media (min-width: 990px) {
+    .cart__form {
+      grid-template-columns: minmax(0, 1fr) 22rem;
+      gap: var(--space-6);
+      align-items: start;
+    }
+
+    .cart__summary {
+      position: sticky;
+      top: calc(var(--header-height, 4.5rem) + var(--space-3));
+    }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  /* Ändrat antal sparas direkt: formuläret skickas och sidan laddas om med nya summor */
+  document.addEventListener('change', (event) => {
+    if (!event.target.matches('.cart-item__quantity')) return;
+    const form = event.target.closest('[data-cart-form]');
+    if (form) form.requestSubmit();
+  });
+{% endjavascript %}
 
 {% schema %}
 {

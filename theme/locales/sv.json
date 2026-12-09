@@ -17,7 +17,11 @@
     "checkout": "Till kassan",
     "title": "Varukorg",
     "update": "Uppdatera",
-    "remove": "Ta bort"
+    "remove": "Ta bort",
+    "empty": "Din varukorg är tom.",
+    "quantity": "Antal",
+    "shipping_note": "Frakt beräknas i kassan",
+    "subtotal": "Delsumma"
   },
   "customers": {
     "login": {
