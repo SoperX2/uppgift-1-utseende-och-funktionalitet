@@ -1,50 +1,202 @@
-<footer>
-  <div class="footer__copyright">
-    &copy;
-    {{ 'now' | date: '%Y' }}
-    {{ shop.name | link_to: routes.root_url }}, {{ powered_by_link }}
+{% comment %}
+  Footern: tunn linje överst och tre kolumner (butiken, meny, kundservice).
+  Under dem en rad med copyright och betalikoner. Allt staplas på mobil.
+{% endcomment %}
+
+{% liquid
+  # Utan vald meny används Shopifys standardmeny "footer"
+  assign menu = section.settings.menu | default: linklists.footer
+%}
+
+<footer class="footer">
+  <div class="footer__columns">
+    <div class="footer__column">
+      <a class="footer__brand" href="{{ routes.root_url }}">{{ shop.name | escape }}</a>
+      {% if section.settings.text != blank %}
+        <div class="footer__text text-muted">{{ section.settings.text }}</div>
+      {% endif %}
+    </div>
+
+    {% if menu.links.size > 0 %}
+      <nav class="footer__column" aria-label="{{ section.settings.menu_heading | escape }}">
+        <h2 class="footer__heading label">{{ section.settings.menu_heading | escape }}</h2>
+        <ul class="footer__links" role="list">
+          {% for link in menu.links %}
+            <li><a href="{{ link.url }}">{{ link.title | escape }}</a></li>
+          {% endfor %}
+        </ul>
+      </nav>
+    {% endif %}
+
+    {% if section.settings.service_text != blank %}
+      <div class="footer__column">
+        <h2 class="footer__heading label">{{ section.settings.service_heading | escape }}</h2>
+        <div class="footer__text text-muted">{{ section.settings.service_text }}</div>
+      </div>
+    {% endif %}
   </div>
 
-  <div class="footer__links">
-    {% for link in section.settings.menu.links %}
-      {{ link.title | link_to: link.url }}
-    {% endfor %}
-  </div>
+  <div class="footer__bottom">
+    <p class="footer__copyright text-muted">&copy; {{ 'now' | date: '%Y' }} {{ shop.name | escape }}</p>
 
-  <div class="footer__payment">
-    {% if section.settings.show_payment_icons %}
-      {% for type in shop.enabled_payment_types %}
-        {{ type | payment_type_svg_tag }}
-      {% endfor %}
+    {% if section.settings.show_payment_icons and shop.enabled_payment_types.size > 0 %}
+      <ul class="footer__payment" role="list">
+        {% for type in shop.enabled_payment_types %}
+          <li>{{ type | payment_type_svg_tag: class: 'footer__payment-icon' }}</li>
+        {% endfor %}
+      </ul>
     {% endif %}
   </div>
 </footer>
 
 {% stylesheet %}
-  footer {
-    display: flex;
-    justify-content: space-between;
-    margin-top: 2rem;
+  /* Tunn linje över hela bredden */
+  .shopify-section.footer-section {
+    border-top: var(--border-width) solid var(--color-border);
   }
-  footer a {
+
+  .footer {
+    padding-block: var(--space-6) var(--space-4);
+  }
+
+  .footer__columns {
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  .footer__brand {
+    font-size: var(--font-size-lg);
+    font-weight: 600;
+    letter-spacing: var(--letter-spacing-heading);
     text-decoration: none;
-    color: var(--color-foreground);
   }
-  footer .footer__links,
-  footer .footer__payment {
+
+  .footer__heading {
+    margin-block-end: var(--space-2);
+  }
+
+  .footer__text {
+    max-width: 22rem;
+    margin-block-start: var(--space-2);
+    font-size: var(--font-size-sm);
+  }
+
+  .footer__heading + .footer__text {
+    margin-block-start: 0;
+  }
+
+  .footer__text > * + * {
+    margin-block-start: var(--space-1);
+  }
+
+  .footer__links {
+    display: grid;
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    font-size: var(--font-size-sm);
+    list-style: none;
+  }
+
+  .footer__links a,
+  .footer__text a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .footer__links a:hover,
+  .footer__text a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .footer__bottom {
     display: flex;
-    gap: 1rem;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    margin-block-start: var(--space-6);
+    padding-block-start: var(--space-3);
+    border-top: var(--border-width) solid var(--color-border);
+  }
+
+  .footer__copyright {
+    font-size: var(--font-size-sm);
+  }
+
+  .footer__payment {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .footer__payment-icon {
+    width: 2.375rem;
+    height: auto;
+  }
+
+  @media (min-width: 750px) {
+    .footer__columns {
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: var(--space-4);
+    }
   }
 {% endstylesheet %}
 
 {% schema %}
 {
   "name": "t:general.footer",
+  "class": "footer-section",
   "settings": [
+    {
+      "type": "header",
+      "content": "Butiken"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Kort text",
+      "default": "<p>Serietidningar, graderade exemplar och LEGO-minifigurer för samlare. Varje objekt är kontrollerat och fotograferat för sig.</p>"
+    },
+    {
+      "type": "header",
+      "content": "Meny"
+    },
+    {
+      "type": "text",
+      "id": "menu_heading",
+      "label": "Rubrik",
+      "default": "Handla"
+    },
     {
       "type": "link_list",
       "id": "menu",
-      "label": "t:labels.menu"
+      "label": "t:labels.menu",
+      "info": "Lämna tomt för att använda menyn footer."
+    },
+    {
+      "type": "header",
+      "content": "Kundservice"
+    },
+    {
+      "type": "text",
+      "id": "service_heading",
+      "label": "Rubrik",
+      "default": "Kundservice"
+    },
+    {
+      "type": "richtext",
+      "id": "service_text",
+      "label": "Text",
+      "default": "<p>Frågor om en beställning eller ett exemplar? <a href=\"/pages/contact\">Kontakta oss</a>.</p><p>Vi svarar vardagar inom 24 timmar.</p>"
+    },
+    {
+      "type": "header",
+      "content": "Betalning"
     },
     {
       "type": "checkbox",
