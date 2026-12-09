@@ -16,7 +16,7 @@
   endif
 
   assign image_alt = product.featured_image.alt | default: product.title
-  assign price_min = product.price_min | money
+  assign price_min = product.price_min | money_without_trailing_zeros
 %}
 
 <div class="product-card">
@@ -48,15 +48,15 @@
   <p class="product-card__price">
     {% if on_sale %}
       <span class="visually-hidden">{{ 'products.sale_price' | t }}</span>
-      <span class="price price--sale">{{ product.price | money }}</span>
+      <span class="price price--sale">{{ product.price | money_without_trailing_zeros }}</span>
       <span class="visually-hidden">{{ 'products.regular_price' | t }}</span>
-      <s class="price price--compare">{{ product.compare_at_price | money }}</s>
+      <s class="price price--compare">{{ product.compare_at_price | money_without_trailing_zeros }}</s>
     {% else %}
       <span class="price">
         {%- if product.price_varies -%}
           {{ 'products.price_from' | t: price: price_min }}
         {%- else -%}
-          {{ product.price | money }}
+          {{ product.price | money_without_trailing_zeros }}
         {%- endif -%}
       </span>
     {% endif %}

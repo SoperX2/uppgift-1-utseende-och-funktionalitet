@@ -21,7 +21,9 @@
     "empty": "Your cart is empty.",
     "quantity": "Quantity",
     "shipping_note": "Shipping calculated at checkout",
-    "subtotal": "Subtotal"
+    "subtotal": "Subtotal",
+    "quantity_one": "Qty 1",
+    "stock_limit": "Only {{ count }} in stock."
   },
   "customers": {
     "login": {

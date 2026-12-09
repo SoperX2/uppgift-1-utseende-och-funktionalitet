@@ -102,11 +102,11 @@
     <p class="product__price">
       {% if on_sale %}
         <span class="visually-hidden">{{ 'products.sale_price' | t }}</span>
-        <span class="price price--sale">{{ current_variant.price | money }}</span>
+        <span class="price price--sale">{{ current_variant.price | money_without_trailing_zeros }}</span>
         <span class="visually-hidden">{{ 'products.regular_price' | t }}</span>
-        <s class="price price--compare">{{ current_variant.compare_at_price | money }}</s>
+        <s class="price price--compare">{{ current_variant.compare_at_price | money_without_trailing_zeros }}</s>
       {% else %}
-        <span class="price">{{ current_variant.price | money }}</span>
+        <span class="price">{{ current_variant.price | money_without_trailing_zeros }}</span>
       {% endif %}
     </p>
 

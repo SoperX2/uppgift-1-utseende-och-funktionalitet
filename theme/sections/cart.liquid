@@ -14,10 +14,18 @@
   </header>
 
   {% if cart.item_count > 0 %}
-    <form action="{{ routes.cart_url }}" method="post" class="cart__form" data-cart-form>
+    <form action="{{ routes.cart_url }}" method="post" class="cart__form">
       <ul class="cart__items" role="list">
         {% for item in cart.items %}
-          {% assign image_alt = item.image.alt | default: item.product.title %}
+          {% liquid
+            assign image_alt = item.image.alt | default: item.product.title
+
+            # Lagergräns: bara när Shopify räknar lagret och inte säljer slut-i-lager-varor
+            assign max_quantity = nil
+            if item.variant.inventory_management == 'shopify' and item.variant.inventory_policy == 'deny'
+              assign max_quantity = item.variant.inventory_quantity | at_least: 1
+            endif
+          %}
           <li class="cart-item">
             <a class="cart-item__media media" href="{{ item.url }}" tabindex="-1" aria-hidden="true">
               {% if item.image %}
@@ -32,21 +40,31 @@
               {% unless item.product.has_only_default_variant %}
                 <p class="cart-item__variant text-muted">{{ item.variant.title | escape }}</p>
               {% endunless %}
-              <p class="cart-item__unit text-muted">{{ item.final_price | money }}</p>
+              <p class="cart-item__unit text-muted">{{ item.final_price | money_without_trailing_zeros }}</p>
 
               <div class="cart-item__actions">
-                <label class="visually-hidden" for="Quantity-{{ forloop.index }}">
-                  {{- 'cart.quantity' | t -}}
-                </label>
-                <input
-                  class="cart-item__quantity"
-                  id="Quantity-{{ forloop.index }}"
-                  type="number"
-                  name="updates[]"
-                  value="{{ item.quantity }}"
-                  min="0"
-                  inputmode="numeric"
-                >
+                {% if max_quantity == 1 %}
+                  {% # Bara ett exemplar finns: inget fält, antalet kan inte ändras %}
+                  <span class="cart-item__quantity-fixed">{{ 'cart.quantity_one' | t }}</span>
+                {% else %}
+                  <label class="visually-hidden" for="Quantity-{{ forloop.index }}">
+                    {{- 'cart.quantity' | t -}}
+                  </label>
+                  <input
+                    class="cart-item__quantity"
+                    id="Quantity-{{ forloop.index }}"
+                    type="number"
+                    name="updates[{{ item.key }}]"
+                    value="{{ item.quantity }}"
+                    min="0"
+                    {% if max_quantity %}
+                      max="{{ max_quantity }}"
+                      data-max="{{ max_quantity }}"
+                      aria-describedby="QuantityError-{{ forloop.index }}"
+                    {% endif %}
+                    inputmode="numeric"
+                  >
+                {% endif %}
                 <a class="cart-item__remove" href="{{ item.url_to_remove }}">
                   {{- 'cart.remove' | t -}}
                   <span class="visually-hidden">: {{ item.product.title | escape }}</span>
@@ -56,12 +74,24 @@
 
             <p class="cart-item__price">
               {% if item.original_line_price > item.final_line_price %}
-                <span class="price price--sale">{{ item.final_line_price | money }}</span>
-                <s class="price price--compare">{{ item.original_line_price | money }}</s>
+                <span class="price price--sale">{{ item.final_line_price | money_without_trailing_zeros }}</span>
+                <s class="price price--compare">{{ item.original_line_price | money_without_trailing_zeros }}</s>
               {% else %}
-                <span class="price">{{ item.final_line_price | money }}</span>
+                <span class="price">{{ item.final_line_price | money_without_trailing_zeros }}</span>
               {% endif %}
             </p>
+
+            {% if max_quantity and max_quantity > 1 %}
+              <p
+                class="cart-item__error"
+                id="QuantityError-{{ forloop.index }}"
+                role="alert"
+                hidden
+                data-quantity-error
+              >
+                {{ 'cart.stock_limit' | t: count: max_quantity }}
+              </p>
+            {% endif %}
           </li>
         {% endfor %}
       </ul>
@@ -69,7 +99,7 @@
       <aside class="cart__summary">
         <div class="cart__subtotal">
           <span>{{ 'cart.subtotal' | t }}</span>
-          <span class="price">{{ cart.total_price | money_with_currency }}</span>
+          <span class="price">{{ cart.total_price | money_without_trailing_zeros }}</span>
         </div>
         <p class="cart__note text-muted">{{ 'cart.shipping_note' | t }}</p>
 
@@ -157,6 +187,19 @@
     border: var(--border-width) solid var(--color-border);
   }
 
+  .cart-item__quantity-fixed {
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+  }
+
+  /* Felmeddelandet tar hela radens bredd, under bild och text */
+  .cart-item__error {
+    grid-column: 1 / -1;
+    color: var(--color-accent);
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+  }
+
   .cart-item__remove {
     color: var(--color-muted);
     font-size: var(--font-size-sm);
@@ -235,11 +278,26 @@
 {% endstylesheet %}
 
 {% javascript %}
-  /* Ändrat antal sparas direkt: formuläret skickas och sidan laddas om med nya summor */
+  /*
+   * Ändrat antal sparas direkt: formuläret skickas och sidan laddas om med nya summor.
+   * Går antalet över lagret visas ett felmeddelande under raden, fältet sätts
+   * tillbaka till det högsta tillåtna och ingenting skickas.
+   */
   document.addEventListener('change', (event) => {
-    if (!event.target.matches('.cart-item__quantity')) return;
-    const form = event.target.closest('[data-cart-form]');
-    if (form) form.requestSubmit();
+    const input = event.target;
+    if (!input.matches('.cart-item__quantity')) return;
+
+    const error = input.closest('.cart-item')?.querySelector('[data-quantity-error]');
+    const max = Number(input.dataset.max);
+
+    if (max && Number(input.value) > max) {
+      input.value = max;
+      if (error) error.hidden = false;
+      return;
+    }
+
+    if (error) error.hidden = true;
+    input.form?.requestSubmit();
   });
 {% endjavascript %}
 

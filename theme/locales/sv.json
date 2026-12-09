@@ -21,7 +21,9 @@
     "empty": "Din varukorg är tom.",
     "quantity": "Antal",
     "shipping_note": "Frakt beräknas i kassan",
-    "subtotal": "Delsumma"
+    "subtotal": "Delsumma",
+    "quantity_one": "1 st",
+    "stock_limit": "Det finns bara {{ count }} i lager."
   },
   "customers": {
     "login": {
