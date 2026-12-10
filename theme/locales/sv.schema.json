@@ -1,6 +1,7 @@
 {
   "general": {
     "404": "Hittades inte",
+    "analytics": "Analys",
     "article": "Artikel",
     "block": "Block",
     "blog": "Blogg",
@@ -51,7 +52,9 @@
     "show_payment_icons": "Visa betalikoner",
     "surface": "Yta (bildbakgrunder, sektioner)",
     "text_style": "Textstil",
-    "text": "Text"
+    "text": "Text",
+    "gtm_id": "Google Tag Manager-ID",
+    "gtm_id_info": "Till exempel GTM-ABC1234"
   },
   "options": {
     "alignment": {

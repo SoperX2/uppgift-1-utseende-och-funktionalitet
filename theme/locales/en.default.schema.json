@@ -1,6 +1,7 @@
 {
   "general": {
     "404": "Not found",
+    "analytics": "Analytics",
     "article": "Article",
     "block": "Block",
     "blog": "Blog",
@@ -51,7 +52,9 @@
     "show_payment_icons": "Show payment icons",
     "surface": "Surface (image backgrounds, sections)",
     "text_style": "Text style",
-    "text": "Text"
+    "text": "Text",
+    "gtm_id": "Google Tag Manager ID",
+    "gtm_id_info": "For example GTM-ABC1234"
   },
   "options": {
     "alignment": {

@@ -103,5 +103,17 @@
         "default": 4
       }
     ]
+  },
+  {
+    "name": "t:general.analytics",
+    "settings": [
+      {
+        "type": "text",
+        "id": "gtm_id",
+        "label": "t:labels.gtm_id",
+        "info": "t:labels.gtm_id_info",
+        "default": "GTM-KLXT96SV"
+      }
+    ]
   }
 ]
