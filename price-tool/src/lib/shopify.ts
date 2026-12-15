@@ -1,4 +1,5 @@
 import "server-only";
+import { connection } from "next/server";
 
 // Klient mot Shopify Admin API. Körs bara på servern: client secret och
 // access token får aldrig skickas till webbläsaren.
@@ -21,7 +22,7 @@ function shopDomain(): string {
 }
 
 // Hämtar en access token med client credentials (giltig cirka 24 h).
-export async function getAccessToken(): Promise<string> {
+async function getAccessToken(): Promise<string> {
   if (cachedToken && Date.now() < cachedToken.expiresAt) {
     return cachedToken.token;
   }
@@ -64,6 +65,11 @@ export async function adminGraphql<T>(
   query: string,
   variables: Record<string, unknown> = {},
 ): Promise<T> {
+  // Allt från Shopify ska hämtas per förfrågan och aldrig bakas in i en
+  // förrenderad sida (vid bygge eller prefetch). connection() väntar in en riktig
+  // förfrågan; allt efter den hoppas över vid förrendering. Det gäller även
+  // Date.now() i getAccessToken, som annars ger felet "Blocking Route".
+  await connection();
   const token = await getAccessToken();
   const version = getEnv("SHOPIFY_API_VERSION");
 
