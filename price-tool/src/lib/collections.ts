@@ -21,12 +21,17 @@ export function isCollectionId(value: unknown): value is string {
   return typeof value === "string" && /^gid:\/\/shopify\/Collection\/\d+$/.test(value);
 }
 
+// Kollektioner som inte ska gå att välja i prisverktyget. "frontpage" är Shopifys
+// standardkollektion "Home page" för startsidan, inte en riktig produktkategori.
+const HIDDEN_COLLECTION_HANDLES = new Set(["frontpage"]);
+
 const COLLECTIONS_QUERY = /* GraphQL */ `
   query Collections {
     collections(first: 100, sortKey: TITLE) {
       nodes {
         id
         title
+        handle
         productsCount {
           count
         }
@@ -37,18 +42,25 @@ const COLLECTIONS_QUERY = /* GraphQL */ `
 
 type CollectionsResponse = {
   collections: {
-    nodes: { id: string; title: string; productsCount: { count: number } | null }[];
+    nodes: {
+      id: string;
+      title: string;
+      handle: string;
+      productsCount: { count: number } | null;
+    }[];
   };
 };
 
-// Hämtar butikens kollektioner till listan i formuläret.
+// Hämtar butikens kollektioner till listan i formuläret (utom de dolda).
 export async function getCollections(): Promise<CollectionSummary[]> {
   const data = await adminGraphql<CollectionsResponse>(COLLECTIONS_QUERY);
-  return data.collections.nodes.map((c) => ({
-    id: c.id,
-    title: c.title,
-    productsCount: c.productsCount?.count ?? 0,
-  }));
+  return data.collections.nodes
+    .filter((c) => !HIDDEN_COLLECTION_HANDLES.has(c.handle))
+    .map((c) => ({
+      id: c.id,
+      title: c.title,
+      productsCount: c.productsCount?.count ?? 0,
+    }));
 }
 
 const COLLECTION_PRODUCTS_QUERY = /* GraphQL */ `
