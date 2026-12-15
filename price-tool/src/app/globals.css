@@ -4,7 +4,9 @@
   --color-text: #111111;
   --color-muted: #6b6b6b;
   --color-line: #e6e6e6;
+  /* Rött används bara för fel och jämförpris, inte för fokus. */
   --color-accent: #d7262e;
+  --color-focus: #111111;
 }
 
 * {
@@ -22,6 +24,6 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
