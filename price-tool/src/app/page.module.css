@@ -149,3 +149,40 @@
 .newPrice {
   font-weight: 600;
 }
+
+/* Genomför och resultat */
+.applyForm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.applyForm .hint {
+  flex-basis: auto;
+}
+
+.resultOk,
+.resultError {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 20px;
+  border: 1px solid var(--color-text);
+}
+
+.resultError {
+  border-color: var(--color-accent);
+}
+
+.resultOk a,
+.resultError a {
+  color: inherit;
+  font-weight: 600;
+}
+
+.errorList {
+  padding-left: 20px;
+  color: var(--color-accent);
+}

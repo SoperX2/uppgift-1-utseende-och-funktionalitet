@@ -1,4 +1,5 @@
 import "server-only";
+import { createHash } from "node:crypto";
 import { getCollectionProducts } from "./collections";
 import { calculateNewPrice, type PriceRule } from "./pricing";
 
@@ -21,11 +22,14 @@ export type PricePlan = {
   products: PlannedProduct[];
   variantCount: number;
   changedCount: number;
+  // Kort kontrollsumma över varianterna och deras nuvarande priser. Används för att
+  // upptäcka om priserna har ändrats mellan förhandsvisning och körning.
+  fingerprint: string;
 };
 
 // Bygger en plan över prisändringen: aktuella priser hämtas från Shopify och nya
 // priser räknas ut med regeln. Planen används både till förhandsvisningen och
-// (i nästa steg) till själva körningen, så att båda alltid bygger på samma beräkning.
+// till själva körningen, så att båda alltid bygger på samma beräkning.
 // Inget sparas här.
 export async function buildPricePlan(
   collectionId: string,
@@ -49,11 +53,17 @@ export async function buildPricePlan(
     }),
   }));
 
+  const hash = createHash("sha256");
+  for (const product of products) {
+    for (const v of product.variants) hash.update(`${v.id}=${v.oldPrice};`);
+  }
+
   return {
     collectionTitle: collection.title,
     currencyCode: collection.currencyCode,
     products,
     variantCount,
     changedCount,
+    fingerprint: hash.digest("hex").slice(0, 16),
   };
 }
