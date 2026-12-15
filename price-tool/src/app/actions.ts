@@ -5,6 +5,7 @@ import { isCollectionId } from "@/lib/collections";
 import { buildPricePlan } from "@/lib/price-plan";
 import { updateVariantPrices } from "@/lib/price-update";
 import { parsePercent } from "@/lib/pricing";
+import { isAuthenticated } from "@/lib/session";
 
 export type ApplyResult =
   | { status: "idle" }
@@ -24,12 +25,15 @@ export type ApplyResult =
 // kollektion och procent kontrolleras igen, och nya priser räknas om på servern från
 // aktuella Shopify-data. Kontrollsumman stoppar körningen om priserna har ändrats
 // sedan förhandsvisningen, t.ex. om samma ändring redan har genomförts.
-//
-// OBS: verktyget saknar ännu lösenordsskydd. Det måste finnas innan deploy.
+// Sessionen kontrolleras först, så att ingen kan ändra priser utan att vara inloggad.
 export async function applyPriceChange(
   _previous: ApplyResult,
   formData: FormData,
 ): Promise<ApplyResult> {
+  if (!(await isAuthenticated())) {
+    return { status: "error", message: "Du är inte inloggad. Ladda om sidan och logga in igen." };
+  }
+
   const collection = formData.get("collection");
   const percent = parsePercent(formData.get("percent"));
   const fingerprint = formData.get("fingerprint");
