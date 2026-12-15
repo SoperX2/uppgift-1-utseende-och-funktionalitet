@@ -8,6 +8,21 @@ export type PriceRule = { type: "percent"; value: number };
 // Lägsta pris som verktyget någonsin sätter, i kronor.
 export const MIN_PRICE = 1;
 
+// Tillåtet intervall för procentändringen i formuläret.
+export const MIN_PERCENT = -99;
+export const MAX_PERCENT = 500;
+
+// Tolkar procentfältet från formuläret. Returnerar talet, eller null om värdet
+// saknas, inte är ett tal, är 0 eller ligger utanför intervallet.
+// Tar emot både "10.5" och "10,5" (svenskt decimaltecken).
+export function parsePercent(input: unknown): number | null {
+  if (typeof input !== "string" || input.trim() === "") return null;
+  const value = Number(input.trim().replace(",", "."));
+  if (!Number.isFinite(value) || value === 0) return null;
+  if (value < MIN_PERCENT || value > MAX_PERCENT) return null;
+  return value;
+}
+
 // Räknar ut nytt pris enligt regeln, avrundat till hela kronor och aldrig under 1 kr.
 export function calculateNewPrice(price: number, rule: PriceRule): number {
   if (!Number.isFinite(price) || price < 0) {

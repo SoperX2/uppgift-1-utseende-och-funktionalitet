@@ -1,5 +1,23 @@
 import { describe, expect, it } from "vitest";
-import { calculateNewPrice } from "./pricing";
+import { calculateNewPrice, parsePercent } from "./pricing";
+
+describe("parsePercent", () => {
+  it("tolkar heltal, negativa tal och decimaler med punkt eller komma", () => {
+    expect(parsePercent("10")).toBe(10);
+    expect(parsePercent("-15")).toBe(-15);
+    expect(parsePercent("2.5")).toBe(2.5);
+    expect(parsePercent(" 2,5 ")).toBe(2.5);
+  });
+
+  it("avvisar tomt, text, 0 och värden utanför intervallet", () => {
+    expect(parsePercent(undefined)).toBeNull();
+    expect(parsePercent("")).toBeNull();
+    expect(parsePercent("abc")).toBeNull();
+    expect(parsePercent("0")).toBeNull();
+    expect(parsePercent("-100")).toBeNull();
+    expect(parsePercent("501")).toBeNull();
+  });
+});
 
 describe("calculateNewPrice (procent)", () => {
   it("höjer priset", () => {

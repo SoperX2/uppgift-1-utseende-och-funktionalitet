@@ -62,3 +62,90 @@
   background: #f6f6f6;
   border: 1px solid var(--color-line);
 }
+
+.section {
+  margin-top: 40px;
+}
+
+.section h2,
+.preview h2 {
+  font-size: 1.25rem;
+  margin-bottom: 12px;
+}
+
+.preview {
+  margin-top: 24px;
+}
+
+/* Formuläret för prisändring */
+.form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px;
+  padding: 20px;
+  border: 1px solid var(--color-line);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field label {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.field select,
+.field input {
+  font: inherit;
+  padding: 8px 10px;
+  min-width: 200px;
+  border: 1px solid var(--color-muted);
+  border-radius: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+.field input {
+  min-width: 120px;
+  width: 140px;
+}
+
+.button {
+  font: inherit;
+  font-weight: 600;
+  padding: 9px 20px;
+  border: 1px solid var(--color-text);
+  background: var(--color-text);
+  color: var(--color-bg);
+  cursor: pointer;
+}
+
+.button:hover {
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+.button:disabled {
+  opacity: 0.5;
+  cursor: progress;
+}
+
+.hint {
+  flex-basis: 100%;
+  font-size: 0.85rem;
+  color: var(--color-muted);
+}
+
+.error {
+  margin-top: 16px;
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
+.newPrice {
+  font-weight: 600;
+}

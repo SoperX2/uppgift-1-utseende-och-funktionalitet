@@ -1,19 +1,40 @@
 import Image from "next/image";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { formatPrice, variantLabel } from "@/lib/format";
 import { getAllProducts } from "@/lib/products";
+import { PriceForm } from "./price-form";
+import { PricePreview } from "./price-preview";
 import styles from "./page.module.css";
 
-// Startsidan: listar alla produkter i butiken med pris och jämförpris per variant.
+// Startsidan: formulär för prisändring med förhandsvisning, och under det alla
+// produkter i butiken med pris och jämförpris per variant.
 // Allt hämtas i serverkomponenter, så token och client secret stannar på servern.
 
-function formatPrice(amount: string | null, currency: string): string {
-  if (amount === null) return "–";
-  return new Intl.NumberFormat("sv-SE", {
-    style: "currency",
-    currency,
-    maximumFractionDigits: 0,
-  }).format(Number(amount));
+type SearchParams = PageProps<"/">["searchParams"];
+
+// Ett sökparametervärde kan vara en lista (?a=1&a=2); vi använder bara det första.
+function first(value: string | string[] | undefined): string {
+  return (Array.isArray(value) ? value[0] : value) ?? "";
+}
+
+// Läser valen ur URL:en och visar formuläret och förhandsvisningen.
+async function PriceChange({ searchParams }: { searchParams: SearchParams }) {
+  const params = await searchParams;
+  const collection = first(params.collection);
+  const percent = first(params.percent);
+
+  return (
+    <>
+      <PriceForm collection={collection} percent={percent} />
+      <Suspense
+        key={`${collection}|${percent}`}
+        fallback={<p className={styles.muted}>Räknar ut nya priser…</p>}
+      >
+        <PricePreview collection={collection} percent={percent} />
+      </Suspense>
+    </>
+  );
 }
 
 async function ProductTable() {
@@ -69,7 +90,7 @@ async function ProductTable() {
                     </td>
                   </>
                 )}
-                <td>{variant.title === "Default Title" ? "Standard" : variant.title}</td>
+                <td>{variantLabel(variant.title)}</td>
                 <td className={styles.num}>{formatPrice(variant.price, currencyCode)}</td>
                 <td className={`${styles.num} ${variant.compareAtPrice ? styles.compare : ""}`}>
                   {formatPrice(variant.compareAtPrice, currencyCode)}
@@ -83,14 +104,25 @@ async function ProductTable() {
   );
 }
 
-export default function Home() {
+export default function Home({ searchParams }: PageProps<"/">) {
   return (
     <main className={styles.main}>
       <h1>Prisverktyg</h1>
-      <p className={styles.muted}>Panel &amp; Brick – alla produkter och priser från Shopify.</p>
-      <Suspense fallback={<p className={styles.muted}>Hämtar produkter från Shopify…</p>}>
-        <ProductTable />
-      </Suspense>
+      <p className={styles.muted}>Panel &amp; Brick – ändra priser på en hel kollektion i Shopify.</p>
+
+      <section aria-labelledby="change-heading" className={styles.section}>
+        <h2 id="change-heading">Ändra pris</h2>
+        <Suspense fallback={<p className={styles.muted}>Hämtar kollektioner från Shopify…</p>}>
+          <PriceChange searchParams={searchParams} />
+        </Suspense>
+      </section>
+
+      <section aria-labelledby="products-heading" className={styles.section}>
+        <h2 id="products-heading">Alla produkter</h2>
+        <Suspense fallback={<p className={styles.muted}>Hämtar produkter från Shopify…</p>}>
+          <ProductTable />
+        </Suspense>
+      </section>
     </main>
   );
 }
