@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { formatPrice, variantLabel } from "@/lib/format";
 import { getAllProducts } from "@/lib/products";
+import { LogoutButton } from "./logout-button";
 import { PriceForm } from "./price-form";
 import { PricePreview } from "./price-preview";
 import styles from "./page.module.css";
@@ -107,8 +108,15 @@ async function ProductTable() {
 export default function Home({ searchParams }: PageProps<"/">) {
   return (
     <main className={styles.main}>
-      <h1>Prisverktyg</h1>
-      <p className={styles.muted}>Panel &amp; Brick – ändra priser på en hel kollektion i Shopify.</p>
+      <header className={styles.header}>
+        <div>
+          <h1>Prisverktyg</h1>
+          <p className={styles.muted}>
+            Panel &amp; Brick – ändra priser på en hel kollektion i Shopify.
+          </p>
+        </div>
+        <LogoutButton />
+      </header>
 
       <section aria-labelledby="change-heading" className={styles.section}>
         <h2 id="change-heading">Ändra pris</h2>
