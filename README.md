@@ -20,15 +20,11 @@
 | Produkter administreras i plattformens admin | Alla produkter och kollektioner skapas och redigeras i Shopify admin. Temat hämtar allt dynamiskt, inga produkter är hårdkodade | Butiken och Shopify admin |
 | Eget tema | Temat **Panel & Brick** i `theme/`, byggt från Shopifys minimala Skeleton-tema med egen design, egna sektioner och svenska texter. Publicerat som butikens live-tema | `theme/`, butiken |
 | Google Analytics via Google Tag Manager | GTM-containern laddas i `theme/layout/theme.liquid` och ID:t styrs av temainställningen `gtm_id`. GA4 är en Google-tagg i GTM som körs på alla sidor | [`docs/gtm-version.png`](docs/gtm-version.png), [`docs/ga4-realtid.png`](docs/ga4-realtid.png) |
-| Egen funktionalitet via API eller kod | Prisverktyget i `price-tool/` läser produkter och ändrar priser via Shopify Admin GraphQL API | `price-tool/`, verktygets adress ovan |
-| Projektet är deployat | Temat är publicerat i butiken, prisverktyget ligger på Vercel | Båda adresserna ovan |
+| Egen funktionalitet via API eller kod | Prisverktyget i `price-tool/` läser produkter och ändrar priser via Shopify Admin GraphQL API | [`docs/prisverktyg-live.png`](docs/prisverktyg-live.png), `price-tool/`, verktygets adress ovan |
 
 ### Betyg VG
 
-| Krav | Status |
-|---|---|
-| Loggning av allt verktyget gör, på en egen URL | Pågår |
-| Batch: administratören väljer vilka produkter som ändras och hur | Pågår. Prisändring per kollektion finns redan |
+Uppgiften lämnas in för betyget G. VG-delarna (loggning och batchval) är inte genomförda.
 
 ## Projektstruktur
 
