@@ -94,10 +94,18 @@
     "view_all": "Visa alla"
   },
   "search": {
+    "label": "Sök",
     "title": "Sök",
-    "placeholder": "Sök artiklar, sidor eller produkter",
+    "placeholder": "Sök serietidningar, graderade tidningar eller minifigurer",
     "submit": "Sök",
-    "no_results_html": "Inga resultat för {{ terms }}",
-    "results_for_html": "{{ count }} resultat för {{ terms }}"
+    "results_count_html": {
+      "one": "{{ count }} träff för ”{{ terms }}”",
+      "other": "{{ count }} träffar för ”{{ terms }}”"
+    },
+    "other_results": "Sidor och artiklar",
+    "type_page": "Sida",
+    "type_article": "Artikel",
+    "no_results_html": "Inga träffar för ”{{ terms }}”",
+    "no_results_hint": "Kontrollera stavningen eller prova ett bredare sökord."
   }
 }

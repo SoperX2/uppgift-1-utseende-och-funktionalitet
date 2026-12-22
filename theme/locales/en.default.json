@@ -94,10 +94,18 @@
     "view_all": "View all"
   },
   "search": {
+    "label": "Search",
     "title": "Search",
-    "placeholder": "Search articles, pages, or products",
+    "placeholder": "Search comics, graded comics or minifigures",
     "submit": "Search",
-    "no_results_html": "No results found for {{ terms }}",
-    "results_for_html": "{{ count }} results found for {{ terms }}"
+    "results_count_html": {
+      "one": "{{ count }} result for “{{ terms }}”",
+      "other": "{{ count }} results for “{{ terms }}”"
+    },
+    "other_results": "Pages and articles",
+    "type_page": "Page",
+    "type_article": "Article",
+    "no_results_html": "No results for “{{ terms }}”",
+    "no_results_hint": "Check the spelling or try a broader search term."
   }
 }
