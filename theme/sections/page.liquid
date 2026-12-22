@@ -1,13 +1,67 @@
 {% comment %}
-  This section is used in the page template to render store pages like About us
-  or Contact us.
-
-  https://shopify.dev/docs/storefronts/themes/architecture/templates/page
+  Vanliga sidor (t.ex. Om oss, Frakt och leverans): samma sidhuvud och luft som
+  kollektionssidan, och sidans innehåll från Shopify admin i en läsbar spalt.
 {% endcomment %}
 
-<h1>{{ page.title }}</h1>
+<div class="page">
+  <header class="page__header">
+    <h1 class="page__title">{{ page.title | escape }}</h1>
+  </header>
 
-{{ page.content }}
+  {% if page.content != blank %}
+    <div class="page__content rte">{{ page.content }}</div>
+  {% endif %}
+</div>
+
+{% stylesheet %}
+  .page {
+    padding-block-end: var(--space-6);
+  }
+
+  .page__header {
+    max-width: 48rem;
+    padding-block: var(--space-6) var(--space-5);
+  }
+
+  .page__title {
+    font-size: var(--font-size-hero);
+    line-height: 1;
+    letter-spacing: -0.035em;
+  }
+
+  /* Innehåll från textredigeraren i admin: rubriker, stycken, listor, länkar och bilder */
+  .page__content {
+    max-width: 42rem;
+    font-size: var(--font-size-lg);
+    line-height: 1.6;
+  }
+
+  .page__content > * + * {
+    margin-block-start: var(--space-2);
+  }
+
+  .page__content :is(h2, h3, h4) {
+    margin-block-start: var(--space-4);
+  }
+
+  .page__content :is(ul, ol) {
+    padding-inline-start: var(--space-3);
+  }
+
+  .page__content a {
+    text-decoration: underline;
+  }
+
+  .page__content img {
+    height: auto;
+  }
+
+  .page__content blockquote {
+    padding-inline-start: var(--space-3);
+    border-inline-start: 2px solid var(--color-foreground);
+    color: var(--color-muted);
+  }
+{% endstylesheet %}
 
 {% schema %}
 {
