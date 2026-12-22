@@ -18,14 +18,12 @@
         "button_label": "Handla nu",
         "button_link": "shopify://collections/all",
         "button_2_label": "Se kategorier",
-        "button_2_link": "shopify://collections"
+        "button_2_link": "shopify://collections",
+        "image": "shopify://shop_images/71OJQiUKZ7L._AC_UF1000_1000_QL80.jpg"
       }
     },
     "categories": {
       "type": "category-list",
-      "settings": {
-        "heading": "Kategorier"
-      },
       "blocks": {
         "comics": {
           "type": "collection",
@@ -53,19 +51,22 @@
         "comics",
         "graded",
         "minifigs"
-      ]
+      ],
+      "settings": {
+        "heading": "Kategorier"
+      }
     },
     "latest": {
       "type": "featured-collection",
       "settings": {
         "heading": "Senast inkommet",
+        "collection": "",
         "products_to_show": 8,
         "link_label": "Visa alla"
       }
     },
     "trust": {
       "type": "trust-bar",
-      "settings": {},
       "blocks": {
         "authentic": {
           "type": "item",
@@ -96,7 +97,8 @@
         "authentic",
         "shipping",
         "payment"
-      ]
+      ],
+      "settings": {}
     }
   },
   "order": [
