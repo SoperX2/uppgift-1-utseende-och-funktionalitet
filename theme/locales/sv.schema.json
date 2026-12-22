@@ -32,7 +32,8 @@
     "sidebar": "Sidofält",
     "text": "Text",
     "theme": "Tema",
-    "typography": "Typografi"
+    "typography": "Typografi",
+    "contact_form": "Kontaktformulär"
   },
   "labels": {
     "accent": "Accent (rea, märken, fokus)",

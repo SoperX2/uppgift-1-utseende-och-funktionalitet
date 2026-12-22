@@ -32,7 +32,8 @@
     "sidebar": "Sidebar",
     "text": "Text",
     "theme": "Theme",
-    "typography": "Typography"
+    "typography": "Typography",
+    "contact_form": "Contact form"
   },
   "labels": {
     "accent": "Accent (sale, badges, focus)",

@@ -52,6 +52,19 @@
       "other": "{{ count }} produkter"
     }
   },
+  "contact": {
+    "name": "Namn",
+    "email": "E-post",
+    "message": "Meddelande",
+    "required": "* Obligatoriskt",
+    "submit": "Skicka meddelande",
+    "success_title": "Tack för ditt meddelande!",
+    "success_text": "Vi svarar oftast inom en till två arbetsdagar.",
+    "error_title": "Meddelandet kunde inte skickas. Kontrollera följande:",
+    "error_name": "Fyll i ditt namn.",
+    "error_email": "Ange en giltig e-postadress.",
+    "error_body": "Skriv ett meddelande."
+  },
   "header": {
     "account": "Konto",
     "cart_count": {

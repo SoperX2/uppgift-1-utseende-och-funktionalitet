@@ -52,6 +52,19 @@
       "other": "{{ count }} products"
     }
   },
+  "contact": {
+    "name": "Name",
+    "email": "Email",
+    "message": "Message",
+    "required": "* Required",
+    "submit": "Send message",
+    "success_title": "Thanks for your message!",
+    "success_text": "We usually reply within one to two working days.",
+    "error_title": "The message could not be sent. Please check the following:",
+    "error_name": "Enter your name.",
+    "error_email": "Enter a valid email address.",
+    "error_body": "Write a message."
+  },
   "header": {
     "account": "Account",
     "cart_count": {

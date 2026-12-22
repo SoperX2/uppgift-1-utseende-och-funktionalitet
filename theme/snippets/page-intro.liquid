@@ -1,0 +1,64 @@
+{% doc %}
+  Sidhuvud och innehåll för sidor: sidans titel i samma stil som kollektionssidan
+  och innehållet från textredigeraren i admin i en läsbar spalt.
+  Används av den vanliga sidmallen och av kontaktsidan.
+
+  @param {page} page - Sidan som ska visas
+
+  @example
+  {% render 'page-intro', page: page %}
+{% enddoc %}
+
+<header class="page-intro__header">
+  <h1 class="page-intro__title">{{ page.title | escape }}</h1>
+</header>
+
+{% if page.content != blank %}
+  <div class="page-intro__content rte">{{ page.content }}</div>
+{% endif %}
+
+{% stylesheet %}
+  .page-intro__header {
+    max-width: 48rem;
+    padding-block: var(--space-6) var(--space-5);
+  }
+
+  .page-intro__title {
+    font-size: var(--font-size-hero);
+    line-height: 1;
+    letter-spacing: -0.035em;
+  }
+
+  /* Innehåll från textredigeraren i admin: rubriker, stycken, listor, länkar och bilder */
+  .page-intro__content {
+    max-width: 42rem;
+    font-size: var(--font-size-lg);
+    line-height: 1.6;
+  }
+
+  .page-intro__content > * + * {
+    margin-block-start: var(--space-2);
+  }
+
+  .page-intro__content :is(h2, h3, h4) {
+    margin-block-start: var(--space-4);
+  }
+
+  .page-intro__content :is(ul, ol) {
+    padding-inline-start: var(--space-3);
+  }
+
+  .page-intro__content a {
+    text-decoration: underline;
+  }
+
+  .page-intro__content img {
+    height: auto;
+  }
+
+  .page-intro__content blockquote {
+    padding-inline-start: var(--space-3);
+    border-inline-start: 2px solid var(--color-foreground);
+    color: var(--color-muted);
+  }
+{% endstylesheet %}

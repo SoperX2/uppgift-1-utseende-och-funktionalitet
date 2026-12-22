@@ -1,0 +1,192 @@
+{% comment %}
+  Kontaktsidan: sidans titel och innehåll från admin (samma sidhuvud som vanliga
+  sidor) och Shopifys kontaktformulär. Meddelandena skickas till butikens
+  e-postadress för kundkontakt. Efter skickat formulär laddas sidan om med
+  ?contact_posted=true och ett tackmeddelande visas i stället för formuläret.
+{% endcomment %}
+
+<div class="contact-page">
+  {% render 'page-intro', page: page %}
+
+  <div class="contact">
+    {% form 'contact', id: 'ContactForm', class: 'contact__form' %}
+      {% if form.posted_successfully? %}
+        <div class="contact__success" role="status">
+          <p class="contact__success-title">{{ 'contact.success_title' | t }}</p>
+          <p>{{ 'contact.success_text' | t }}</p>
+        </div>
+      {% else %}
+        {% if form.errors %}
+          <div class="contact__errors" role="alert">
+            <p class="contact__errors-title">{{ 'contact.error_title' | t }}</p>
+            <ul>
+              {% for field in form.errors %}
+                {% case field %}
+                  {% when 'email' %}
+                    <li><a href="#ContactForm-email">{{ 'contact.error_email' | t }}</a></li>
+                  {% when 'body' %}
+                    <li><a href="#ContactForm-body">{{ 'contact.error_body' | t }}</a></li>
+                  {% when 'name' %}
+                    <li><a href="#ContactForm-name">{{ 'contact.error_name' | t }}</a></li>
+                  {% else %}
+                    {% # T.ex. skräppostskydd: visa Shopifys eget meddelande %}
+                    <li>{{ form.errors.messages[field] }}</li>
+                {% endcase %}
+              {% endfor %}
+            </ul>
+          </div>
+        {% endif %}
+
+        <div class="contact__field">
+          <label for="ContactForm-name">{{ 'contact.name' | t }}</label>
+          <input
+            id="ContactForm-name"
+            type="text"
+            name="contact[name]"
+            value="{{ form.name | escape }}"
+            autocomplete="name"
+            {% if form.errors contains 'name' %}
+              aria-invalid="true"
+            {% endif %}
+          >
+        </div>
+
+        <div class="contact__field">
+          <label for="ContactForm-email">
+            {{- 'contact.email' | t }} <span aria-hidden="true">*</span>
+          </label>
+          <input
+            id="ContactForm-email"
+            type="email"
+            name="contact[email]"
+            value="{{ form.email | escape }}"
+            autocomplete="email"
+            autocapitalize="off"
+            spellcheck="false"
+            required
+            {% if form.errors contains 'email' %}
+              aria-invalid="true"
+            {% endif %}
+          >
+        </div>
+
+        <div class="contact__field">
+          <label for="ContactForm-body">
+            {{- 'contact.message' | t }} <span aria-hidden="true">*</span>
+          </label>
+          <textarea
+            id="ContactForm-body"
+            name="contact[body]"
+            rows="6"
+            required
+            {% if form.errors contains 'body' %}
+              aria-invalid="true"
+            {% endif %}
+          >
+            {{- form.body | escape -}}
+          </textarea>
+        </div>
+
+        <p class="contact__required text-muted">{{ 'contact.required' | t }}</p>
+
+        <button class="btn" type="submit">{{ 'contact.submit' | t }}</button>
+      {% endif %}
+    {% endform %}
+  </div>
+</div>
+
+{% stylesheet %}
+  .contact-page {
+    padding-block-end: var(--space-6);
+  }
+
+  .contact {
+    max-width: 42rem;
+    margin-block-start: var(--space-5);
+  }
+
+  .contact__form {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+  }
+
+  .contact__field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    width: 100%;
+  }
+
+  .contact__field label {
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+  }
+
+  .contact__field input,
+  .contact__field textarea {
+    width: 100%;
+    padding: 0.75rem var(--space-2);
+    border: var(--border-width) solid var(--color-foreground);
+    border-radius: var(--radius);
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font: inherit;
+  }
+
+  .contact__field textarea {
+    resize: vertical;
+  }
+
+  /* Rött används bara för fel */
+  .contact__field [aria-invalid='true'] {
+    border-color: var(--color-accent);
+  }
+
+  .contact__required {
+    font-size: var(--font-size-sm);
+  }
+
+  .contact__errors,
+  .contact__success {
+    width: 100%;
+    padding: var(--space-3);
+    border: var(--border-width) solid var(--color-foreground);
+  }
+
+  .contact__errors {
+    border-color: var(--color-accent);
+  }
+
+  .contact__errors-title,
+  .contact__success-title {
+    font-weight: 600;
+  }
+
+  .contact__errors-title {
+    color: var(--color-accent);
+  }
+
+  .contact__errors ul {
+    margin-block-start: var(--space-1);
+    padding-inline-start: var(--space-3);
+  }
+
+  .contact__success {
+    background-color: var(--color-surface);
+    border-color: var(--color-border);
+  }
+
+  .contact__success-title {
+    font-size: var(--font-size-lg);
+    margin-block-end: var(--space-1);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:general.contact_form",
+  "settings": []
+}
+{% endschema %}
